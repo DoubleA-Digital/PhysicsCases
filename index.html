@@ -1352,13 +1352,14 @@ async function fsSyncUser(account, prof, isNew) {
   } catch (err) { console.warn('Firestore user sync:', err.message); }
 }
 
-async function fsSyncCompletion(caseId, timeSec, accuracy) {
+async function fsSyncCompletion(caseId, timeSec, accuracy, course) {
   if (!currentUser) return;
   try {
     await db.collection('completions').add({
       userId: String(currentUser.email || '').trim().toLowerCase(),
       username: currentUser.username,
       caseId,
+      course: course || 'p1',
       timeSec,
       accuracy,
       date: new Date().toLocaleDateString('en-CA'),
@@ -1395,8 +1396,8 @@ const COURSES = {
         heroSub: 'Daily real-world AP Physics 1 cases. Reason through each step, track your performance, and think like a scientist.',
         practiceSub: 'AP-style questions across all AP Physics 1 topics. Filter by topic, level, and type, then solve with hints and full solutions.' },
   pc: { id: 'pc', name: 'AP Physics C: Mechanics', short: 'Physics C', mode: 'bank', topics: PC_TOPIC_LABELS,
-        heroTitle: 'Master Calculus', heroAccent: 'Mechanics',
-        heroSub: 'Calculus-based AP Physics C: Mechanics practice. Derivatives, integrals, and FRQ-level rigor across every unit.',
+        heroTitle: 'Solve Physics C', heroAccent: 'Mysteries',
+        heroSub: 'Daily calculus-based AP Physics C: Mechanics cases. Reason through each step with derivatives and integrals, and think like an engineer.',
         practiceSub: 'Original calculus-based questions across the AP Physics C: Mechanics units. Filter by topic, level, and type, then solve with hints and full solutions.' }
 };
 let currentCourse = 'p1';
@@ -1519,6 +1520,70 @@ const CASE_BANK = [
       {title:'Step 3: Wheel Torque', prompt:'What torque does the 320 N tangential force apply to the 0.40 m wheel?', unit:'N·m', answer:128, tolerance:3, hints:['Torque magnitude τ = rF for tangential force.','r = 0.40 m, F = 320 N.'], ok:'Yes. Torque is 128 N·m.', fail:'For tangential force, multiply radius and force.', solTitle:'Step 3 — Torque', solBody:'τ = rF = 0.40 × 320 = <strong style="color:var(--accent)">128 N·m</strong>'}
     ],
     concepts: ['Simple harmonic motion','Angular frequency','Maximum SHM speed','Torque']
+  }
+];
+
+// ── AP PHYSICS C: MECHANICS — daily case bank (original, calculus-based) ──
+const PC_CASE_BANK = [
+  {
+    id: 'C001', title: 'The Runaway Drone', topic: 'Kinematics (Calculus)', difficulty: 'Medium',
+    teaser: '"The velocity log doesn\'t match the distance flown..."',
+    story: 'A survey drone ran along a straight rail while its onboard computer logged velocity as v(t) = 6t² − 4t (m/s). Engineers need to reconstruct the motion from the raw velocity function to explain why it overshot its mark.',
+    given: [{k:'Velocity function',v:'v(t) = 6t² − 4t (m/s)'},{k:'Start time',v:'t = 0 s'},{k:'Window analyzed',v:'0 → 3 s'},{k:'Motion',v:'along straight rail'}],
+    steps: [
+      {title:'Step 1: Acceleration at t = 3 s', prompt:'Differentiate the velocity function and evaluate the acceleration at t = 3 s.', unit:'m/s²', answer:32, tolerance:0.5, hints:['a(t) = dv/dt.','a = 12t − 4, then set t = 3.'], ok:'Right — a = 12t − 4 = 32 m/s² at t = 3 s.', fail:'Take the derivative dv/dt = 12t − 4, then substitute t = 3.', solTitle:'Step 1 — a(t) from v(t)', solBody:'a = dv/dt = 12t − 4 = 12(3) − 4 = <strong style="color:var(--accent)">32 m/s²</strong>'},
+      {title:'Step 2: Displacement 0 → 3 s', prompt:'Integrate the velocity to find the displacement over the first 3 seconds.', unit:'m', answer:36, tolerance:1, hints:['x = ∫v dt = ∫(6t² − 4t) dt.','∫ gives 2t³ − 2t², evaluate 0 → 3.'], ok:'Correct. The drone traveled 36 m.', fail:'Integrate: ∫(6t² − 4t)dt = 2t³ − 2t², then evaluate at 3 and 0.', solTitle:'Step 2 — Displacement', solBody:'x = ∫₀³ (6t² − 4t) dt = [2t³ − 2t²]₀³ = 54 − 18 = <strong style="color:var(--accent)">36 m</strong>'},
+      {title:'Step 3: Average Velocity', prompt:'What was the drone\'s average velocity over that 3-second window?', unit:'m/s', answer:12, tolerance:0.3, hints:['Average velocity = displacement / time.','Use 36 m over 3 s.'], ok:'Exactly — 12 m/s average.', fail:'Divide the displacement from Step 2 by the elapsed time.', solTitle:'Step 3 — Average Velocity', solBody:'v_avg = Δx/Δt = 36/3 = <strong style="color:var(--accent)">12 m/s</strong>'}
+    ],
+    concepts: ['Derivatives of motion','Integration for displacement','Average velocity','Calculus kinematics']
+  },
+  {
+    id: 'C002', title: 'The Falling Probe', topic: 'Dynamics — Linear + Circular', difficulty: 'Hard',
+    teaser: '"It never quite reached the speed we predicted..."',
+    story: 'A 3.0 kg atmospheric probe was released and fell under gravity while air resistance produced a linear drag force F = −bv with b = 6.0 N·s/m. Mission control needs the drag model characterized before the next drop.',
+    given: [{k:'Mass',v:'3.0 kg'},{k:'Drag',v:'F = −bv, b = 6.0 N·s/m'},{k:'g',v:'9.8 m/s²'},{k:'Release',v:'from rest'}],
+    steps: [
+      {title:'Step 1: Initial Acceleration', prompt:'At the instant of release (v = 0), what is the probe\'s acceleration?', unit:'m/s²', answer:9.8, tolerance:0.1, hints:['At v = 0 the drag term −bv is zero.','Net force is just gravity: a = g.'], ok:'Right — at release only gravity acts, so a = 9.8 m/s².', fail:'With v = 0, drag vanishes and a = g.', solTitle:'Step 1 — Initial Acceleration', solBody:'At v = 0: m·a = mg − b(0) → a = g = <strong style="color:var(--accent)">9.8 m/s²</strong>'},
+      {title:'Step 2: Terminal Velocity', prompt:'What terminal (steady) speed does the probe approach?', unit:'m/s', answer:4.9, tolerance:0.1, hints:['At terminal speed acceleration = 0.','mg = bv → v = mg/b.'], ok:'Correct — terminal speed is 4.9 m/s.', fail:'Set net force to zero: mg = bv, solve for v.', solTitle:'Step 2 — Terminal Velocity', solBody:'v_t = mg/b = (3.0·9.8)/6.0 = <strong style="color:var(--accent)">4.9 m/s</strong>'},
+      {title:'Step 3: Time Constant', prompt:'The speed approaches terminal as v = v_t(1 − e^(−t/τ)). What is the time constant τ?', unit:'s', answer:0.5, tolerance:0.03, hints:['For linear drag, τ = m/b.','Use m = 3.0 kg and b = 6.0.'], ok:'Yes — τ = m/b = 0.5 s.', fail:'The time constant of m dv/dt = mg − bv is τ = m/b.', solTitle:'Step 3 — Time Constant', solBody:'τ = m/b = 3.0/6.0 = <strong style="color:var(--accent)">0.5 s</strong>'}
+    ],
+    concepts: ['Velocity-dependent drag','Terminal velocity','Differential equations of motion','Time constant']
+  },
+  {
+    id: 'C003', title: 'The Spring-Loaded Launcher', topic: 'Work & Energy', difficulty: 'Medium',
+    teaser: '"The force wasn\'t constant, so neither was the answer..."',
+    story: 'A test rig launches a 0.50 kg puck across frictionless ice using a variable force F(x) = 500x (N) applied over the first 0.20 m of travel. The lab wants the launch energetics verified before scaling up.',
+    given: [{k:'Mass',v:'0.50 kg'},{k:'Force',v:'F(x) = 500x (N)'},{k:'Push distance',v:'0.20 m'},{k:'Surface',v:'frictionless'}],
+    steps: [
+      {title:'Step 1: Work Done', prompt:'How much work does the variable force do over the 0.20 m push?', unit:'J', answer:10, tolerance:0.3, hints:['W = ∫F dx = ∫₀^0.2 500x dx.','∫500x dx = 250x².'], ok:'Correct — 10 J of work.', fail:'Integrate the force over distance: W = ∫₀^0.2 500x dx.', solTitle:'Step 1 — Work Integral', solBody:'W = ∫₀^0.2 500x dx = [250x²]₀^0.2 = 250(0.04) = <strong style="color:var(--accent)">10 J</strong>'},
+      {title:'Step 2: Launch Speed', prompt:'Using the work–energy theorem, what speed does the puck leave the launcher at?', unit:'m/s', answer:6.32, tolerance:0.1, hints:['W = ½mv² (starts from rest).','v = √(2W/m).'], ok:'Right — about 6.32 m/s.', fail:'Set the work equal to kinetic energy and solve for v.', solTitle:'Step 2 — Work–Energy Theorem', solBody:'v = √(2W/m) = √(2·10/0.5) = √40 ≈ <strong style="color:var(--accent)">6.32 m/s</strong>'},
+      {title:'Step 3: Rise on a Ramp', prompt:'If the puck then slides up a frictionless ramp, what maximum height does it reach?', unit:'m', answer:2.04, tolerance:0.1, hints:['Energy conservation: ½mv² = mgh.','h = v²/(2g) with v² = 40.'], ok:'Exactly — about 2.04 m.', fail:'Convert all kinetic energy to gravitational PE: h = v²/(2g).', solTitle:'Step 3 — Max Height', solBody:'h = v²/(2g) = 40/(19.6) ≈ <strong style="color:var(--accent)">2.04 m</strong>'}
+    ],
+    concepts: ['Work as an integral','Work–energy theorem','Energy conservation','Variable forces']
+  },
+  {
+    id: 'C004', title: 'The Recoiling Cart', topic: 'Center of Mass & Momentum', difficulty: 'Hard',
+    teaser: '"Something pushed back when the mass shot out..."',
+    story: 'On a frictionless track, a 4.0 kg cart at rest suddenly ejects a 0.50 kg mass horizontally at 12 m/s. The team needs to characterize the recoil and the forces involved.',
+    given: [{k:'Cart mass',v:'4.0 kg'},{k:'Ejected mass',v:'0.50 kg'},{k:'Ejection speed',v:'12 m/s'},{k:'Track',v:'frictionless, starts at rest'}],
+    steps: [
+      {title:'Step 1: Recoil Speed', prompt:'What is the cart\'s recoil speed after ejecting the mass?', unit:'m/s', answer:1.5, tolerance:0.05, hints:['Total momentum stays zero.','0 = m_cart·v_cart − m_eject·v_eject.'], ok:'Right — the cart recoils at 1.5 m/s.', fail:'Conserve momentum from an initial total of zero.', solTitle:'Step 1 — Momentum Conservation', solBody:'0 = 4.0·v − 0.50·12 → v = 6/4 = <strong style="color:var(--accent)">1.5 m/s</strong>'},
+      {title:'Step 2: Impulse on the Ejected Mass', prompt:'What impulse was delivered to the 0.50 kg mass?', unit:'N·s', answer:6, tolerance:0.2, hints:['Impulse = change in momentum.','J = m·Δv = 0.50·12.'], ok:'Correct — 6 N·s.', fail:'Impulse equals the mass times its change in velocity.', solTitle:'Step 2 — Impulse', solBody:'J = Δp = m·Δv = 0.50·12 = <strong style="color:var(--accent)">6 N·s</strong>'},
+      {title:'Step 3: Average Force', prompt:'If the ejection lasted 0.10 s, what average force acted on the ejected mass?', unit:'N', answer:60, tolerance:2, hints:['F_avg = J/Δt.','Use J = 6 N·s over 0.10 s.'], ok:'Yes — 60 N average force.', fail:'Divide the impulse by the contact time.', solTitle:'Step 3 — Average Force', solBody:'F_avg = J/Δt = 6/0.10 = <strong style="color:var(--accent)">60 N</strong>'}
+    ],
+    concepts: ['Conservation of momentum','Impulse–momentum theorem','Newton\'s third law','Recoil']
+  },
+  {
+    id: 'C005', title: 'The Spinning Platform', topic: 'Rotation & Angular Momentum', difficulty: 'Very Hard',
+    teaser: '"It sped up on its own — where did the energy come from?"',
+    story: 'A physics demo platform with moment of inertia 8.0 kg·m² spins freely at 3.0 rad/s. A student pulls hand-held masses inward, dropping the system\'s moment of inertia to 5.0 kg·m². The class needs the rotational analysis.',
+    given: [{k:'Initial inertia',v:'I₁ = 8.0 kg·m²'},{k:'Initial ω',v:'3.0 rad/s'},{k:'Final inertia',v:'I₂ = 5.0 kg·m²'},{k:'Bearing',v:'frictionless (no external torque)'}],
+    steps: [
+      {title:'Step 1: New Angular Speed', prompt:'What is the platform\'s angular speed after the masses are pulled in?', unit:'rad/s', answer:4.8, tolerance:0.1, hints:['No external torque → angular momentum conserved.','I₁ω₁ = I₂ω₂.'], ok:'Right — it speeds up to 4.8 rad/s.', fail:'Conserve angular momentum: I₁ω₁ = I₂ω₂.', solTitle:'Step 1 — Angular Momentum', solBody:'ω₂ = I₁ω₁/I₂ = (8.0·3.0)/5.0 = <strong style="color:var(--accent)">4.8 rad/s</strong>'},
+      {title:'Step 2: Initial Rotational KE', prompt:'What was the rotational kinetic energy before pulling the masses in?', unit:'J', answer:36, tolerance:1, hints:['K = ½Iω².','Use I₁ = 8.0 and ω₁ = 3.0.'], ok:'Correct — 36 J initially.', fail:'Rotational KE is ½Iω² with the initial values.', solTitle:'Step 2 — Initial KE', solBody:'K₁ = ½I₁ω₁² = ½(8.0)(3.0²) = <strong style="color:var(--accent)">36 J</strong>'},
+      {title:'Step 3: Final Rotational KE', prompt:'What is the rotational kinetic energy after pulling in? (Notice it increased — the student did work.)', unit:'J', answer:57.6, tolerance:1, hints:['K = ½I₂ω₂² with ω₂ from Step 1.','ω₂² = 4.8² = 23.04.'], ok:'Exactly — 57.6 J. The extra energy came from the student\'s work pulling inward.', fail:'Use ½I₂ω₂² with your Step 1 angular speed.', solTitle:'Step 3 — Final KE', solBody:'K₂ = ½I₂ω₂² = ½(5.0)(4.8²) = ½(5.0)(23.04) = <strong style="color:var(--accent)">57.6 J</strong>'}
+    ],
+    concepts: ['Conservation of angular momentum','Moment of inertia','Rotational kinetic energy','Work in rotation']
   }
 ];
 
@@ -1827,7 +1892,7 @@ function renderCosmeticsShop() {
 function renderLeaderboard() {
   const body = document.getElementById('leaderboard-rows');
   if (!body) return;
-  const entries = getLeaderboard();
+  const entries = getLeaderboard().filter(e => (e.course || 'p1') === currentCourse);
   if (entries.length === 0) {
     body.innerHTML = `<div class="empty-state"><div class="empty-state-icon">🏆</div><h4>No leaderboard entries yet</h4><p>Solve a daily case to post a time and start climbing the board.</p></div>`;
     return;
@@ -1843,7 +1908,7 @@ function renderLeaderboard() {
     .sort((a, b) => (a.date === b.date ? a.timeSec - b.timeSec : b.date.localeCompare(a.date)))
     .slice(0, 100)
     .map(e => {
-      const caseObj = CASE_BANK.find(c => c.id === e.caseId);
+      const caseObj = findCaseById(e.caseId);
       return `<div class="data-row">
         <div class="dr-icon">🏁</div>
         <div class="dr-main">
@@ -1861,7 +1926,8 @@ function renderLeaderboard() {
 function renderLeaderboardPage() {
   const todayStr = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD
   const todayCase = getCaseForDate(new Date());
-  const allEntries = getLeaderboard();
+  // Only this course's runs (legacy entries with no course are Physics 1)
+  const allEntries = getLeaderboard().filter(e => (e.course || 'p1') === currentCourse);
   const cosmetics = COSMETICS;
 
   // Format badge date nicely
@@ -1939,7 +2005,7 @@ function renderLeaderboardPage() {
       histBody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:24px;color:var(--muted);font-style:italic">No previous day records yet.</td></tr>';
     } else {
       histBody.innerHTML = prevRows.map(e => {
-        const caseObj = CASE_BANK.find(c => c.id === e.caseId);
+        const caseObj = findCaseById(e.caseId);
         const niceD = new Date(e.date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
         return `<tr>
           <td style="color:var(--muted)">${niceD}</td>
@@ -2287,9 +2353,15 @@ function dayOfYear(d) {
   return Math.floor(diff / 86400000);
 }
 
-function getCaseForDate(d) {
-  const idx = (dayOfYear(d) - 1) % CASE_BANK.length;
-  return CASE_BANK[idx < 0 ? 0 : idx];
+function activeCases() { return currentCourse === 'pc' ? PC_CASE_BANK : CASE_BANK; }
+function allCases() { return CASE_BANK.concat(PC_CASE_BANK); }
+function findCaseById(id) { return allCases().find(c => c.id === id); }
+function courseOfCaseId(id) { return PC_CASE_BANK.some(c => c.id === id) ? 'pc' : 'p1'; }
+
+function getCaseForDate(d, bank) {
+  bank = bank || activeCases();
+  const idx = (dayOfYear(d) - 1) % bank.length;
+  return bank[idx < 0 ? 0 : idx];
 }
 
 function setText(id, value) {
@@ -2343,7 +2415,7 @@ function resetCaseProgress() {
 }
 
 function loadCaseById(caseId) {
-  const found = CASE_BANK.find(c => c.id === caseId);
+  const found = findCaseById(caseId);
   if (!found) return;
   currentCase = found;
   resetCaseProgress();
@@ -2492,6 +2564,7 @@ function completeCase() {
     case: `${currentCase.id} – ${currentCase.title}`,
     time: timeStr,
     acc: accuracy,
+    course: currentCourse,
     date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
     dateISO: new Date().toLocaleDateString('en-CA')
   });
@@ -2507,13 +2580,14 @@ function completeCase() {
   const lb = getLeaderboard();
   lb.push({
     caseId: currentCase.id,
+    course: currentCourse,
     username: currentUser ? currentUser.username : 'Guest',
     email: currentUser ? currentUser.email : 'guest',
     timeSec: timerSeconds,
     date: new Date().toLocaleDateString('en-CA')
   });
   saveLeaderboard(lb);
-  fsSyncCompletion(currentCase.id, timerSeconds, accuracy);
+  fsSyncCompletion(currentCase.id, timerSeconds, accuracy, currentCourse);
   renderLeaderboard();
   renderLeaderboardPage();
   renderCosmeticsShop();
@@ -2536,7 +2610,7 @@ function topicLabel(topic) {
 function renderArchiveList() {
   const todayCase = getCaseForDate(new Date());
   const list = document.getElementById('archive-list');
-  list.innerHTML = CASE_BANK.map(c => {
+  list.innerHTML = activeCases().map(c => {
     const solved = profile.history.some(h => h.caseId === c.id);
     const status = solved ? '<span class="status-complete">✅</span>' : '<span class="status-open">⬜</span>';
     const action = solved ? 'Redo →' : 'Solve →';
@@ -2596,27 +2670,28 @@ function setCourse(course, opts) {
   const c = activeCourse();
   const isPC = course === 'pc';
 
-  // Nav: reflect active course + hide Physics-1-only sections in Physics C
+  // Both courses now have the full Case / Archive / Leaderboard experience.
   document.querySelectorAll('.course-tab').forEach(b => b.classList.toggle('active', b.dataset.course === course));
-  ['nl-case', 'nl-archive', 'nl-leaderboard'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.style.display = isPC ? 'none' : '';
-  });
 
-  // Hero (Home)
+  // Hero (Home) — course label + copy
   setText('hero-eyebrow-course', `VectIQ · ${c.name}`);
-  setText('hero-title-main', c.heroTitle);
-  setText('hero-title-accent', c.heroAccent);
   setText('hero-sub-text', c.heroSub);
+  setText('hero-cta', "Start Today's Case →");
+  // The legacy PC practice-only home panel is retired now that PC has cases.
   const pcHome = document.getElementById('pc-home-panel');
   const p1Home = document.getElementById('p1-home-sections');
-  if (pcHome) pcHome.style.display = isPC ? 'block' : 'none';
-  if (p1Home) p1Home.style.display = isPC ? 'none' : 'block';
-  // Case-based stats (solved / streak / streak calendar) only make sense for Physics 1
+  if (pcHome) pcHome.style.display = 'none';
+  if (p1Home) p1Home.style.display = 'block';
   const caseStats = document.getElementById('dash-case-stats');
-  if (caseStats) caseStats.style.display = isPC ? 'none' : 'block';
-  setText('hero-cta', isPC ? 'Start Practicing →' : "Start Today's Case →");
-  if (isPC) renderPCUnits();
+  if (caseStats) caseStats.style.display = 'block';
+
+  // Point the home case card + case page at this course's daily case
+  const today = new Date();
+  const tomorrow = new Date(today); tomorrow.setDate(today.getDate() + 1);
+  const todayCase = getCaseForDate(today);
+  const tomorrowCase = getCaseForDate(tomorrow);
+  renderHomeFromCases(todayCase, tomorrowCase);
+  loadCaseById(todayCase.id);
 
   // Practice header + controls
   setText('practice-sub', c.practiceSub);
@@ -2627,15 +2702,8 @@ function setCourse(course, opts) {
 
   renderTopicPills();
   refreshInfiniteQuestions();
-
-  // If currently on a P1-only page while switching to PC, bounce to Practice
-  if (isPC && !opts.silent) {
-    const onP1Only = ['page-case', 'page-archive', 'page-leaderboard'].some(id => {
-      const el = document.getElementById(id);
-      return el && el.classList.contains('active');
-    });
-    if (onP1Only) showPage('practice');
-  }
+  renderArchiveList();
+  if (document.getElementById('page-leaderboard').classList.contains('active')) renderLeaderboardPage();
 }
 
 function toggleCourse(course) {
@@ -2645,7 +2713,7 @@ function toggleCourse(course) {
 }
 
 function heroCTA() {
-  showPage(currentCourse === 'pc' ? 'practice' : 'case');
+  showPage('case');
 }
 
 function accuracyPct() {
