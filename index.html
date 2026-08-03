@@ -664,6 +664,22 @@ input { font-family: var(--mono); }
 .lb-row-time { font-family: var(--mono); font-weight: 600; font-size: .95rem; color: var(--accent); flex-shrink: 0; }
 .lb-row-meta { font-size: .78rem; color: var(--muted); flex-shrink: 0; }
 
+/* ── PRACTICE CONTROLS ── */
+.practice-controls { display: flex; flex-direction: column; gap: 14px; padding: 20px 22px; margin-bottom: 22px; }
+.pc-filter-group { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.pc-filter-label {
+  font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+  color: var(--muted); min-width: 54px; flex-shrink: 0;
+}
+.practice-controls .practice-cats { margin-bottom: 0; gap: 7px; }
+.pc-actions {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  border-top: 1px solid var(--border); padding-top: 14px; margin-top: 2px;
+}
+.pc-count { font-size: .84rem; color: var(--muted); font-weight: 600; }
+.practice-list { display: flex; flex-direction: column; gap: 12px; }
+.practice-item-title { display: flex; align-items: center; gap: 8px; }
+
 /* ── PROFILE STAT TILES + DATA ROWS ── */
 .stat-tile-icon.purple { background: rgba(139,92,246,.16); }
 .profile-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-bottom: 32px; }
@@ -806,40 +822,43 @@ input { font-family: var(--mono); }
       <button class="btn btn-primary btn-lg" id="hero-cta" onclick="heroCTA()">Start Today's Case →</button>
     </div>
 
-    <div class="dash-grid">
-      <div class="stat-tile">
-        <div class="stat-tile-top"><span class="stat-tile-icon blue">🧩</span></div>
-        <div class="stat-tile-val" id="dash-solved">0</div>
-        <div class="stat-tile-label">Cases Solved</div>
-      </div>
-      <div class="stat-tile">
-        <div class="stat-tile-top"><span class="stat-tile-icon orange">🔥</span></div>
-        <div class="stat-tile-val" id="dash-streak">0</div>
-        <div class="stat-tile-label">Day Streak</div>
-      </div>
-      <div class="stat-tile">
-        <div class="stat-tile-top"><span class="stat-tile-icon green">🎯</span></div>
-        <div class="stat-tile-val" id="dash-acc">—</div>
-        <div class="stat-tile-label">Accuracy</div>
-      </div>
-      <div class="dash-ring-card">
-        <div class="ring">
-          <svg width="76" height="76" viewBox="0 0 76 76">
-            <circle class="ring-track" cx="38" cy="38" r="32" fill="none" stroke-width="8"/>
-            <circle class="ring-fill" id="dash-ring-fill" cx="38" cy="38" r="32" fill="none" stroke-width="8" stroke-dasharray="201" stroke-dashoffset="201"/>
-          </svg>
-          <div class="ring-label" id="dash-ring-label">0%</div>
+    <!-- Case-based stats (Physics 1 only — hidden in Physics C) -->
+    <div id="dash-case-stats">
+      <div class="dash-grid">
+        <div class="stat-tile">
+          <div class="stat-tile-top"><span class="stat-tile-icon blue">🧩</span></div>
+          <div class="stat-tile-val" id="dash-solved">0</div>
+          <div class="stat-tile-label">Cases Solved</div>
         </div>
-        <div class="dash-ring-caption">Accuracy</div>
+        <div class="stat-tile">
+          <div class="stat-tile-top"><span class="stat-tile-icon orange">🔥</span></div>
+          <div class="stat-tile-val" id="dash-streak">0</div>
+          <div class="stat-tile-label">Day Streak</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-tile-top"><span class="stat-tile-icon purple">💎</span></div>
+          <div class="stat-tile-val" id="dash-points">0</div>
+          <div class="stat-tile-label">Points</div>
+        </div>
+        <div class="dash-ring-card">
+          <div class="ring">
+            <svg width="76" height="76" viewBox="0 0 76 76">
+              <circle class="ring-track" cx="38" cy="38" r="32" fill="none" stroke-width="8"/>
+              <circle class="ring-fill" id="dash-ring-fill" cx="38" cy="38" r="32" fill="none" stroke-width="8" stroke-dasharray="201" stroke-dashoffset="201"/>
+            </svg>
+            <div class="ring-label" id="dash-ring-label">0%</div>
+          </div>
+          <div class="dash-ring-caption">Accuracy</div>
+        </div>
       </div>
-    </div>
 
-    <div class="streak-card">
-      <div class="streak-head">
-        <span class="streak-title">Your Last 14 Days</span>
-        <span class="streak-flame" id="streak-flame">🔥 0-day streak</span>
+      <div class="streak-card">
+        <div class="streak-head">
+          <span class="streak-title">Your Last 14 Days</span>
+          <span class="streak-flame" id="streak-flame">🔥 0-day streak</span>
+        </div>
+        <div class="streak-cells" id="streak-cells"></div>
       </div>
-      <div class="streak-cells" id="streak-cells"></div>
     </div>
   </div>
 
@@ -1131,23 +1150,39 @@ input { font-family: var(--mono); }
   <div class="container section-sm">
     <p class="label" id="practice-label">Practice Problems</p>
     <h1 class="page-title" style="margin-bottom:8px">Practice</h1>
-    <p class="page-sub" style="margin-bottom:20px" id="practice-sub">AP-style questions across all AP Physics 1 topics, grouped by topic and level.</p>
-    <div class="badge badge-purple" style="margin-bottom:18px" id="practice-course-badge">Aligned to AP Physics 1 topics (Units 1-7)</div>
+    <p class="page-sub" style="margin-bottom:14px" id="practice-sub">Pick a topic, level, and type — then work through questions with hints and full solutions.</p>
+    <div class="badge badge-purple" style="margin-bottom:22px" id="practice-course-badge">Aligned to AP Physics 1 topics (Units 1-7)</div>
 
-    <div class="practice-cats" id="practice-cats"></div>
-    <div class="practice-cats" id="difficulty-toggles" style="margin-top:-12px;margin-bottom:18px">
-      <button class="cat-pill active diff-select" onclick="setDifficulty('all', this)">All Difficulties</button>
-      <button class="cat-pill diff-select" onclick="setDifficulty('Easy', this)">Easy</button>
-      <button class="cat-pill diff-select" onclick="setDifficulty('Medium', this)">Medium</button>
-      <button class="cat-pill diff-select" onclick="setDifficulty('Hard', this)">Hard</button>
-      <button class="cat-pill diff-select" onclick="setDifficulty('Very Hard', this)">Very Hard</button>
-      <button class="btn btn-secondary btn-sm" id="refresh-questions-btn" onclick="refreshInfiniteQuestions()">Generate New Questions</button>
+    <div class="practice-controls card">
+      <div class="pc-filter-group">
+        <span class="pc-filter-label">Topic</span>
+        <div class="practice-cats" id="practice-cats"></div>
+      </div>
+      <div class="pc-filter-group">
+        <span class="pc-filter-label">Level</span>
+        <div class="practice-cats" id="difficulty-toggles">
+          <button class="cat-pill active diff-select" onclick="setDifficulty('all', this)">All</button>
+          <button class="cat-pill diff-select" onclick="setDifficulty('Easy', this)">Easy</button>
+          <button class="cat-pill diff-select" onclick="setDifficulty('Medium', this)">Medium</button>
+          <button class="cat-pill diff-select" onclick="setDifficulty('Hard', this)">Hard</button>
+          <button class="cat-pill diff-select" onclick="setDifficulty('Very Hard', this)">Very Hard</button>
+        </div>
+      </div>
+      <div class="pc-filter-group">
+        <span class="pc-filter-label">Type</span>
+        <div class="practice-cats" id="type-toggles">
+          <button class="cat-pill active type-select" onclick="setType('all', this)">All</button>
+          <button class="cat-pill type-select" onclick="setType('quant', this)">Numeric</button>
+          <button class="cat-pill type-select" onclick="setType('conceptual', this)">Conceptual</button>
+        </div>
+      </div>
+      <div class="pc-actions">
+        <span class="pc-count" id="practice-count"></span>
+        <button class="btn btn-secondary btn-sm" id="refresh-questions-btn" onclick="refreshInfiniteQuestions()">🔄 New Questions</button>
+      </div>
     </div>
 
-    <p class="label" style="margin-top:4px">Quantitative Sets</p>
     <div class="practice-list" id="practice-list"></div>
-    <p class="label" style="margin-top:26px">Conceptual Questions</p>
-    <div class="practice-list" id="concept-list"></div>
 
     <!-- Solve view -->
     <div class="practice-solve" id="practice-solve">
@@ -1358,11 +1393,11 @@ const COURSES = {
   p1: { id: 'p1', name: 'AP Physics 1',          short: 'Physics 1', mode: 'generated', topics: TOPIC_LABELS,
         heroTitle: 'Solve Physics', heroAccent: 'Mysteries',
         heroSub: 'Daily real-world AP Physics 1 cases. Reason through each step, track your performance, and think like a scientist.',
-        practiceSub: 'AP-style questions across all AP Physics 1 topics, grouped by topic and level.' },
+        practiceSub: 'AP-style questions across all AP Physics 1 topics. Filter by topic, level, and type, then solve with hints and full solutions.' },
   pc: { id: 'pc', name: 'AP Physics C: Mechanics', short: 'Physics C', mode: 'bank', topics: PC_TOPIC_LABELS,
         heroTitle: 'Master Calculus', heroAccent: 'Mechanics',
         heroSub: 'Calculus-based AP Physics C: Mechanics practice. Derivatives, integrals, and FRQ-level rigor across every unit.',
-        practiceSub: 'Original calculus-based questions across the AP Physics C: Mechanics units, grouped by topic and level.' }
+        practiceSub: 'Original calculus-based questions across the AP Physics C: Mechanics units. Filter by topic, level, and type, then solve with hints and full solutions.' }
 };
 let currentCourse = 'p1';
 const COURSE_KEY = 'viq_course';
@@ -1541,6 +1576,7 @@ let renderedPractice = [];
 let renderedConceptual = [];
 let generatedCounter = 0;
 let practiceDifficulty = 'all';
+let practiceType = 'all';
 
 const AUTH_ACCOUNTS_KEY = 'viq_accounts';
 const AUTH_SESSION_KEY = 'viq_session';
@@ -2551,6 +2587,11 @@ function setCourse(course, opts) {
   currentCourse = course;
   localStorage.setItem(COURSE_KEY, course);
   practiceFilter = 'all';
+  practiceDifficulty = 'all';
+  practiceType = 'all';
+  // reset the Level + Type pill highlights to their first ("All") option
+  document.querySelectorAll('#difficulty-toggles .diff-select').forEach((b, i) => b.classList.toggle('active', i === 0));
+  document.querySelectorAll('#type-toggles .type-select').forEach((b, i) => b.classList.toggle('active', i === 0));
 
   const c = activeCourse();
   const isPC = course === 'pc';
@@ -2571,6 +2612,9 @@ function setCourse(course, opts) {
   const p1Home = document.getElementById('p1-home-sections');
   if (pcHome) pcHome.style.display = isPC ? 'block' : 'none';
   if (p1Home) p1Home.style.display = isPC ? 'none' : 'block';
+  // Case-based stats (solved / streak / streak calendar) only make sense for Physics 1
+  const caseStats = document.getElementById('dash-case-stats');
+  if (caseStats) caseStats.style.display = isPC ? 'none' : 'block';
   setText('hero-cta', isPC ? 'Start Practicing →' : "Start Today's Case →");
   if (isPC) renderPCUnits();
 
@@ -2613,9 +2657,9 @@ function renderDashboard() {
   setText('dash-username', (currentUser && currentUser.username) ? currentUser.username : 'Physicist');
   setText('dash-solved', String(profile.solved || 0));
   setText('dash-streak', String(profile.streak || 0));
+  setText('dash-points', String(profile.points || 0));
 
   const acc = accuracyPct();
-  setText('dash-acc', acc === null ? '—' : acc + '%');
 
   // Accuracy ring (circumference = 2πr, r=32 → ~201)
   const fill = document.getElementById('dash-ring-fill');
@@ -2659,6 +2703,13 @@ function setDifficulty(diff, btn) {
   refreshInfiniteQuestions();
 }
 
+function setType(type, btn) {
+  practiceType = type;
+  document.querySelectorAll('.type-select').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderPracticeLists();
+}
+
 function refreshInfiniteQuestions() {
   const built = buildInfinitePracticeSet();
   renderedPractice = built.quant;
@@ -2667,40 +2718,45 @@ function refreshInfiniteQuestions() {
 }
 
 function renderPracticeLists() {
-  document.getElementById('practice-list').style.display = 'block';
-  document.getElementById('concept-list').style.display = 'block';
   document.getElementById('practice-solve').classList.remove('active');
+  const listEl = document.getElementById('practice-list');
+  listEl.style.display = 'flex';
 
-  document.getElementById('practice-list').innerHTML = renderGroupedPractice(renderedPractice);
-  document.getElementById('concept-list').innerHTML = renderGroupedPractice(renderedConceptual);
+  // Combine into one clean list, then filter by type
+  let items;
+  if (practiceType === 'quant') items = renderedPractice.slice();
+  else if (practiceType === 'conceptual') items = renderedConceptual.slice();
+  else items = [...renderedPractice, ...renderedConceptual];
+
+  // Sort by topic order, then difficulty, so the flat list still reads logically
+  const topicOrder = Object.keys(activeCourse().topics);
+  items.sort((a, b) => {
+    const t = topicOrder.indexOf(a.topic) - topicOrder.indexOf(b.topic);
+    if (t !== 0) return t;
+    return DIFF_ORDER.indexOf(a.difficulty) - DIFF_ORDER.indexOf(b.difficulty);
+  });
+
+  setText('practice-count', `${items.length} question${items.length === 1 ? '' : 's'}`);
+  listEl.innerHTML = renderFlatPractice(items);
 }
 
-function renderGroupedPractice(items) {
+function renderFlatPractice(items) {
   if (items.length === 0) {
-    return `<div class="card" style="font-size:.85rem;color:var(--muted)">No questions in this filter yet.</div>`;
+    return `<div class="empty-state"><div class="empty-state-icon">🔍</div><h4>No questions match these filters</h4><p>Try a different topic, level, or type — or reset to “All”.</p></div>`;
   }
-  const topics = Object.keys(activeCourse().topics).filter(t => items.some(i => i.topic === t));
-  return topics.map(topic => {
-    const topicItems = items.filter(i => i.topic === topic);
-    const byDiff = DIFF_ORDER.map(diff => ({ diff, items: topicItems.filter(i => i.difficulty === diff) }))
-      .filter(g => g.items.length > 0)
-      .map(g => `
-        <div class="practice-level">
-          <div class="practice-level-head">${g.diff}</div>
-          ${g.items.map(p => `
-            <div class="practice-item" onclick="openPractice('${p.id}')">
-              <div class="practice-item-top">
-                <div class="practice-item-title">${p.title}</div>
-                <div class="practice-item-meta">
-                  <span class="badge badge-blue" style="font-size:.68rem">${topicLabel(p.topic)}</span>
-                  <span class="badge ${DIFF_BADGE[p.difficulty]}" style="font-size:.68rem">${p.difficulty}</span>
-                </div>
-              </div>
-              <div class="practice-item-desc">${p.question}</div>
-            </div>`).join('')}
-        </div>`).join('');
-
-    return `<div class="practice-topic-group"><div class="practice-topic-title">${topicLabel(topic)}</div>${byDiff}</div>`;
+  return items.map(p => {
+    const isConcept = p.kind === 'conceptual';
+    return `<div class="practice-item" onclick="openPractice('${p.id}')">
+      <div class="practice-item-top">
+        <div class="practice-item-title">${p.title}</div>
+        <div class="practice-item-meta">
+          <span class="badge badge-blue" style="font-size:.68rem">${topicLabel(p.topic)}</span>
+          <span class="badge ${DIFF_BADGE[p.difficulty]}" style="font-size:.68rem">${p.difficulty}</span>
+          <span class="badge badge-muted" style="font-size:.68rem">${isConcept ? 'Conceptual' : 'Numeric'}</span>
+        </div>
+      </div>
+      <div class="practice-item-desc">${p.question}</div>
+    </div>`;
   }).join('');
 }
 
@@ -2740,7 +2796,6 @@ function openPractice(id) {
   }
 
   document.getElementById('practice-list').style.display = 'none';
-  document.getElementById('concept-list').style.display = 'none';
   document.getElementById('practice-solve').classList.add('active');
   window.scrollTo(0, 0);
 }
