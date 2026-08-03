@@ -310,7 +310,7 @@ tbody tr:hover td { background: rgba(255,255,255,.02); }
 </div>
 
 <!-- ADMIN APP (hidden until logged in) -->
-<div id="admin-app" style="display:none;width:100%;display:none">
+<div id="admin-app" style="display:none;width:100%">
 
 <!-- SIDEBAR -->
 <aside id="sidebar">
@@ -1028,14 +1028,18 @@ const ADMIN_PASSWORD = 'vectiq2024';
 const ADMIN_SESSION_KEY = 'viq_admin_auth';
 
 function adminLogin() {
-  const u = (document.getElementById('login-user').value || '').trim();
-  const p = document.getElementById('login-pass').value || '';
+  const u = (document.getElementById('login-user').value || '').trim().toLowerCase();
+  const p = (document.getElementById('login-pass').value || '').trim();
   const err = document.getElementById('login-error');
-  if (u === ADMIN_USERNAME && p === ADMIN_PASSWORD) {
+  const btn = document.querySelector('.login-btn');
+  if (u === ADMIN_USERNAME.toLowerCase() && p === ADMIN_PASSWORD) {
     sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
     err.classList.remove('show');
+    btn.textContent = 'Loading…';
+    btn.disabled = true;
     enterAdmin();
   } else {
+    err.textContent = 'Incorrect username or password. Check for capitals or extra spaces.';
     err.classList.add('show');
     document.getElementById('login-pass').value = '';
     document.getElementById('login-pass').focus();

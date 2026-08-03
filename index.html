@@ -24,10 +24,37 @@
   --font:     'Inter', sans-serif;
   --mono:     'JetBrains Mono', monospace;
   --nav-h:    60px;
+  --nav-bg:   rgba(13,17,23,0.95);
+  --hover-wash: rgba(255,255,255,0.04);
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.4);
+  --shadow-md: 0 8px 28px rgba(0,0,0,0.35);
+  --shadow-lg: 0 18px 50px rgba(0,0,0,0.45);
+}
+/* ── LIGHT THEME (Dolphin-inspired clean neutral base) ── */
+:root[data-theme="light"] {
+  --bg:       #EEF2F9;
+  --bg2:      #FFFFFF;
+  --bg3:      #F1F5FB;
+  --border:   rgba(15,23,42,0.09);
+  --border2:  rgba(15,23,42,0.16);
+  --accent:   #2F6FE6;
+  --accent2:  #1F5AD1;
+  --purple:   #7C4DE0;
+  --green:    #1F9D57;
+  --red:      #DC3B3B;
+  --yellow:   #B9821A;
+  --text:     #101828;
+  --muted:    #5A6577;
+  --muted2:   #8A93A5;
+  --nav-bg:   rgba(255,255,255,0.9);
+  --hover-wash: rgba(15,23,42,0.04);
+  --shadow-sm: 0 1px 2px rgba(16,24,40,0.06), 0 1px 3px rgba(16,24,40,0.08);
+  --shadow-md: 0 6px 20px rgba(16,24,40,0.08), 0 2px 6px rgba(16,24,40,0.05);
+  --shadow-lg: 0 18px 44px rgba(16,24,40,0.12), 0 4px 12px rgba(16,24,40,0.06);
 }
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
-body { background: var(--bg); color: var(--text); font-family: var(--font); min-height: 100vh; line-height: 1.6; overflow-x: hidden; }
+body { background: var(--bg); color: var(--text); font-family: var(--font); min-height: 100vh; line-height: 1.6; overflow-x: hidden; transition: background .3s ease, color .3s ease; }
 a { color: inherit; text-decoration: none; }
 button { cursor: pointer; font-family: var(--font); }
 input { font-family: var(--mono); }
@@ -38,7 +65,7 @@ input { font-family: var(--mono); }
 /* ── NAV ── */
 #nav {
   position: sticky; top: 0; z-index: 100;
-  background: rgba(13,17,23,0.95);
+  background: var(--nav-bg);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border);
   height: var(--nav-h);
@@ -49,6 +76,19 @@ input { font-family: var(--mono); }
 .nav-logo .logo-icon { font-size: 1.3rem; }
 .nav-logo span { color: var(--accent); }
 .nav-links { display: flex; align-items: center; gap: 4px; }
+.course-switch {
+  display: flex; align-items: center; gap: 2px;
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 999px; padding: 3px;
+}
+.course-tab {
+  border: none; background: transparent; color: var(--muted);
+  font-family: var(--font); font-weight: 600; font-size: .8rem;
+  padding: 6px 16px; border-radius: 999px; cursor: pointer;
+  transition: all .2s; white-space: nowrap;
+}
+.course-tab:hover { color: var(--text); }
+.course-tab.active { background: var(--accent); color: #fff; box-shadow: 0 2px 8px rgba(79,142,247,.35); }
 .nav-link {
   padding: 6px 14px; border-radius: 6px; font-size: .88rem;
   color: var(--muted); font-weight: 500;
@@ -65,6 +105,15 @@ input { font-family: var(--mono); }
   overflow: hidden;
 }
 .nav-profile-btn:hover { transform: scale(1.08); }
+.nav-icon-btn {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--bg3); border: 1px solid var(--border);
+  color: var(--text); font-size: .95rem; line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: transform .2s, background .2s, border-color .2s;
+  margin-right: 4px;
+}
+.nav-icon-btn:hover { transform: scale(1.08); border-color: var(--border2); }
 .nav-avatar-img { width: 100%; height: 100%; object-fit: cover; }
 
 /* ── PAGES ── */
@@ -87,11 +136,12 @@ input { font-family: var(--mono); }
 /* ── CARDS ── */
 .card {
   background: var(--bg2); border: 1px solid var(--border);
-  border-radius: 12px; padding: 24px;
-  transition: border-color .2s;
+  border-radius: 18px; padding: 26px;
+  box-shadow: var(--shadow-sm);
+  transition: border-color .2s, box-shadow .2s, transform .2s;
 }
-.card:hover { border-color: var(--border2); }
-.card-lg { padding: 32px; }
+.card:hover { border-color: var(--border2); box-shadow: var(--shadow-md); }
+.card-lg { padding: 34px; border-radius: 22px; }
 
 /* ── BUTTONS ── */
 .btn {
@@ -100,8 +150,11 @@ input { font-family: var(--mono); }
   font-weight: 600; border: none; transition: all .2s; cursor: pointer;
   letter-spacing: .2px;
 }
+.btn { transition: all .18s cubic-bezier(.3,.7,.4,1.2); }
+.btn:active { transform: scale(.96); }
 .btn-primary { background: var(--accent); color: #fff; }
-.btn-primary:hover { background: var(--accent2); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(79,142,247,.3); }
+.btn-primary:hover { background: var(--accent2); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(79,142,247,.35); }
+.btn-primary:active { transform: translateY(0) scale(.97); }
 .btn-secondary { background: var(--bg3); color: var(--text); border: 1px solid var(--border2); }
 .btn-secondary:hover { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.2); }
 .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
@@ -153,8 +206,9 @@ input { font-family: var(--mono); }
 .case-main-card {
   max-width: 680px; margin: 0 auto 40px;
   background: var(--bg2); border: 1px solid var(--border2);
-  border-radius: 16px; padding: 32px;
+  border-radius: 22px; padding: 32px;
   position: relative; overflow: hidden;
+  box-shadow: var(--shadow-md);
   transition: transform .2s, box-shadow .2s;
 }
 .case-main-card::before {
@@ -300,7 +354,8 @@ input { font-family: var(--mono); }
 .archive-list { display: flex; flex-direction: column; gap: 12px; }
 .archive-card {
   background: var(--bg2); border: 1px solid var(--border);
-  border-radius: 12px; padding: 20px 24px;
+  border-radius: 16px; padding: 20px 24px;
+  box-shadow: var(--shadow-sm);
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
   transition: all .2s; flex-wrap: wrap; cursor: pointer;
 }
@@ -329,10 +384,11 @@ input { font-family: var(--mono); }
 .practice-list { display: flex; flex-direction: column; gap: 12px; }
 .practice-item {
   background: var(--bg2); border: 1px solid var(--border);
-  border-radius: 10px; padding: 18px 20px;
+  border-radius: 14px; padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
   cursor: pointer; transition: all .2s;
 }
-.practice-item:hover { border-color: var(--border2); background: var(--bg3); }
+.practice-item:hover { border-color: var(--border2); box-shadow: var(--shadow-md); transform: translateY(-1px); }
 .practice-item-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; flex-wrap: wrap; gap: 8px; }
 .practice-item-title { font-weight: 600; font-size: .92rem; }
 .practice-item-meta { display: flex; gap: 8px; align-items: center; }
@@ -516,6 +572,119 @@ input { font-family: var(--mono); }
   min-width: 32px; display: inline-block; text-align: right;
 }
 
+/* ════════════════════════════════════
+   DASHBOARD (Dolphin-style home)
+════════════════════════════════════ */
+.dashboard { padding: 40px 24px 8px; max-width: 760px; margin: 0 auto; }
+.dash-header {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 20px; flex-wrap: wrap; margin-bottom: 24px;
+}
+.dash-eyebrow { font-size: .74rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+.dash-welcome { font-size: clamp(1.7rem, 4vw, 2.4rem); font-weight: 800; line-height: 1.1; letter-spacing: -.5px; }
+.dash-welcome .wave { display: inline-block; animation: wave 2.2s ease-in-out infinite; transform-origin: 70% 70%; }
+@keyframes wave { 0%,60%,100% { transform: rotate(0); } 10% { transform: rotate(14deg); } 20% { transform: rotate(-8deg); } 30% { transform: rotate(14deg); } 40% { transform: rotate(-4deg); } 50% { transform: rotate(10deg); } }
+.dash-sub { font-size: .95rem; color: var(--muted); margin-top: 6px; }
+
+.dash-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: 14px;
+  align-items: stretch; margin-bottom: 20px;
+}
+.stat-tile {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 18px; padding: 18px 16px; box-shadow: var(--shadow-sm);
+  display: flex; flex-direction: column; justify-content: center;
+  transition: transform .2s, box-shadow .2s;
+}
+.stat-tile:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.stat-tile-top { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.stat-tile-icon {
+  width: 30px; height: 30px; border-radius: 10px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: .95rem;
+}
+.stat-tile-icon.blue { background: rgba(79,142,247,.15); }
+.stat-tile-icon.orange { background: rgba(210,153,34,.16); }
+.stat-tile-icon.green { background: rgba(63,185,80,.15); }
+.stat-tile-val { font-size: 1.7rem; font-weight: 800; font-family: var(--mono); line-height: 1; letter-spacing: -1px; }
+.stat-tile-label { font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; font-weight: 600; margin-top: 5px; }
+
+.dash-ring-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 18px; padding: 14px 20px; box-shadow: var(--shadow-sm);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  min-width: 128px;
+}
+.ring { position: relative; width: 76px; height: 76px; }
+.ring svg { transform: rotate(-90deg); }
+.ring-track { stroke: var(--bg3); }
+.ring-fill { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset 1s cubic-bezier(.4,0,.2,1); }
+.ring-label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 1rem; font-weight: 800; font-family: var(--mono); }
+.dash-ring-caption { font-size: .68rem; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; font-weight: 600; }
+
+.streak-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 18px; padding: 20px 22px; box-shadow: var(--shadow-sm);
+  margin-bottom: 8px;
+}
+.streak-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; flex-wrap: wrap; gap: 8px; }
+.streak-title { font-size: .82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+.streak-flame { font-size: .85rem; font-weight: 700; color: var(--yellow); display: flex; align-items: center; gap: 5px; }
+.streak-cells { display: grid; grid-template-columns: repeat(14, 1fr); gap: 6px; }
+.streak-cell {
+  aspect-ratio: 1; border-radius: 6px; background: var(--bg3);
+  border: 1px solid var(--border); transition: transform .15s;
+  display: flex; align-items: center; justify-content: center; font-size: .6rem;
+}
+.streak-cell.filled { background: var(--accent); border-color: var(--accent); box-shadow: 0 2px 8px rgba(79,142,247,.3); }
+.streak-cell.today { outline: 2px solid var(--yellow); outline-offset: 1px; }
+.streak-cell:hover { transform: scale(1.18); z-index: 2; }
+@media (max-width: 560px) { .streak-cells { grid-template-columns: repeat(7, 1fr); } }
+
+/* ── LEADERBOARD CARD ROWS ── */
+.lb-rows { display: flex; flex-direction: column; gap: 10px; }
+.lb-row {
+  display: flex; align-items: center; gap: 14px;
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 14px; padding: 14px 18px; box-shadow: var(--shadow-sm);
+  transition: transform .15s, box-shadow .2s, border-color .2s;
+}
+.lb-row:hover { transform: translateX(2px); box-shadow: var(--shadow-md); border-color: var(--border2); }
+.lb-row.me { border-color: var(--accent); background: linear-gradient(90deg, rgba(79,142,247,.10), var(--bg2) 60%); }
+.lb-rank {
+  width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-weight: 700; font-size: .9rem;
+  background: var(--bg3); color: var(--muted);
+}
+.lb-rank.gold { background: rgba(210,153,34,.18); color: var(--yellow); }
+.lb-rank.silver { background: rgba(160,174,192,.2); color: #A0AEC0; }
+.lb-rank.bronze { background: rgba(180,120,70,.2); color: #C08457; }
+.lb-row-name { flex: 1; font-weight: 600; font-size: .95rem; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.lb-row-name .you-tag { font-size: .7rem; font-weight: 700; color: var(--accent); background: rgba(79,142,247,.14); padding: 2px 8px; border-radius: 20px; }
+.lb-row-time { font-family: var(--mono); font-weight: 600; font-size: .95rem; color: var(--accent); flex-shrink: 0; }
+.lb-row-meta { font-size: .78rem; color: var(--muted); flex-shrink: 0; }
+
+/* ── MICRO-INTERACTIONS ── */
+@keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.06); } 100% { transform: scale(1); } }
+@keyframes checkPop { 0% { transform: scale(0) rotate(-20deg); } 60% { transform: scale(1.25) rotate(6deg); } 100% { transform: scale(1) rotate(0); } }
+.step-nav-btn.done .step-check { animation: checkPop .4s cubic-bezier(.3,.7,.4,1.4); }
+.feedback-box.correct { animation: pop .35s ease; }
+@keyframes celebrate { 0% { transform: scale(.6); opacity: 0; } 55% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+.completion-icon { display: inline-block; animation: celebrate .55s cubic-bezier(.3,.7,.4,1.5); }
+/* confetti */
+.confetti-piece { position: fixed; width: 9px; height: 9px; top: -12px; z-index: 9999; pointer-events: none; border-radius: 2px; }
+@keyframes confettiFall { to { transform: translateY(105vh) rotate(720deg); opacity: .2; } }
+
+/* ── EMPTY STATES ── */
+.empty-state { text-align: center; padding: 48px 24px; color: var(--muted); }
+.empty-state-icon {
+  width: 64px; height: 64px; margin: 0 auto 16px; border-radius: 20px;
+  background: var(--bg3); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center; font-size: 1.8rem;
+}
+.empty-state h4 { font-size: 1rem; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+.empty-state p { font-size: .88rem; line-height: 1.6; max-width: 360px; margin: 0 auto; }
+
 /* ── RESPONSIVE ── */
 @media (max-width: 640px) {
   #nav { padding: 0 16px; }
@@ -526,6 +695,10 @@ input { font-family: var(--mono); }
   .results-grid { grid-template-columns: repeat(3, 1fr); }
   .case-body { padding: 16px; }
   .case-page-top { padding: 16px; }
+  .dash-grid { grid-template-columns: repeat(2, 1fr); }
+  .dash-ring-card { grid-column: span 2; flex-direction: row; gap: 16px; }
+  .course-tab { padding: 5px 10px; font-size: .72rem; }
+  .dash-header { flex-direction: column; align-items: stretch; }
 }
 </style>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -578,26 +751,92 @@ input { font-family: var(--mono); }
     <span class="logo-icon">⚗️</span>
     <span>Vect<span style="color:var(--muted);font-weight:400">IQ</span></span>
   </div>
+  <div class="course-switch" id="course-switch">
+    <button class="course-tab active" data-course="p1" onclick="toggleCourse('p1')">Physics 1</button>
+    <button class="course-tab" data-course="pc" onclick="toggleCourse('pc')">Physics C</button>
+  </div>
   <div class="nav-links">
     <button class="nav-link active" id="nl-home" onclick="showPage('home')">Home</button>
     <button class="nav-link" id="nl-case" onclick="showPage('case')">Case</button>
     <button class="nav-link" id="nl-practice" onclick="showPage('practice')">Practice</button>
     <button class="nav-link" id="nl-archive" onclick="showPage('archive')">Archive</button>
     <button class="nav-link" id="nl-leaderboard" onclick="showPage('leaderboard')">Leaderboard</button>
+    <button class="nav-icon-btn" id="theme-toggle" onclick="toggleTheme()" title="Toggle light/dark" aria-label="Toggle theme">🌙</button>
     <button class="nav-profile-btn" id="nl-profile" onclick="showPage('profile')" title="Profile">P</button>
   </div>
 </nav>
 
 <!-- ════ HOME PAGE ════ -->
 <div class="page active" id="page-home">
-  <div class="hero">
-    <p class="hero-eyebrow">VectIQ · AP Physics 1</p>
-    <h1 class="hero-title">Solve Physics<br><span>Mysteries</span></h1>
-    <p class="hero-sub">Daily real-world AP Physics 1 cases. Reason through each step, track your performance, and think like a scientist.</p>
-    <button class="btn btn-primary btn-lg" onclick="showPage('case')">Start Today's Case →</button>
+  <!-- ── WELCOME DASHBOARD ── -->
+  <div class="dashboard">
+    <div class="dash-header">
+      <div>
+        <p class="dash-eyebrow" id="hero-eyebrow-course">VectIQ · AP Physics 1</p>
+        <h1 class="dash-welcome">Welcome back, <span id="dash-username">Physicist</span> <span class="wave">👋</span></h1>
+        <p class="dash-sub" id="hero-sub-text">Daily real-world AP Physics 1 cases. Think like a scientist.</p>
+      </div>
+      <button class="btn btn-primary btn-lg" id="hero-cta" onclick="heroCTA()">Start Today's Case →</button>
+    </div>
+
+    <div class="dash-grid">
+      <div class="stat-tile">
+        <div class="stat-tile-top"><span class="stat-tile-icon blue">🧩</span></div>
+        <div class="stat-tile-val" id="dash-solved">0</div>
+        <div class="stat-tile-label">Cases Solved</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-tile-top"><span class="stat-tile-icon orange">🔥</span></div>
+        <div class="stat-tile-val" id="dash-streak">0</div>
+        <div class="stat-tile-label">Day Streak</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-tile-top"><span class="stat-tile-icon green">🎯</span></div>
+        <div class="stat-tile-val" id="dash-acc">—</div>
+        <div class="stat-tile-label">Accuracy</div>
+      </div>
+      <div class="dash-ring-card">
+        <div class="ring">
+          <svg width="76" height="76" viewBox="0 0 76 76">
+            <circle class="ring-track" cx="38" cy="38" r="32" fill="none" stroke-width="8"/>
+            <circle class="ring-fill" id="dash-ring-fill" cx="38" cy="38" r="32" fill="none" stroke-width="8" stroke-dasharray="201" stroke-dashoffset="201"/>
+          </svg>
+          <div class="ring-label" id="dash-ring-label">0%</div>
+        </div>
+        <div class="dash-ring-caption">Accuracy</div>
+      </div>
+    </div>
+
+    <div class="streak-card">
+      <div class="streak-head">
+        <span class="streak-title">Your Last 14 Days</span>
+        <span class="streak-flame" id="streak-flame">🔥 0-day streak</span>
+      </div>
+      <div class="streak-cells" id="streak-cells"></div>
+    </div>
   </div>
 
   <div class="container-sm">
+    <!-- ── PHYSICS C HOME PANEL (shown only in Physics C) ── -->
+    <div id="pc-home-panel" style="display:none">
+      <div class="case-main-card">
+        <div class="case-meta">
+          <span class="badge badge-purple">🧮 AP Physics C</span>
+          <span class="badge badge-blue">Mechanics</span>
+          <span class="badge badge-muted">Calculus-based</span>
+        </div>
+        <div class="case-title">Physics C: Mechanics Practice Bank</div>
+        <div class="case-excerpt">Original calculus-based problems across every Mechanics unit — Kinematics, Dynamics, Work &amp; Energy, Center of Mass &amp; Momentum, Rotation, Oscillations, and Gravitation. Filter by topic and difficulty, work with hints, and check full solutions.</div>
+        <button class="btn btn-primary" onclick="showPage('practice')">Start Practicing →</button>
+      </div>
+      <div class="how-it-works">
+        <p class="label">Units Covered</p>
+        <div class="how-steps" id="pc-units-grid"></div>
+      </div>
+    </div>
+
+    <!-- ── PHYSICS 1 HOME SECTIONS ── -->
+    <div id="p1-home-sections">
     <!-- Main Case Card -->
     <div class="case-main-card">
       <div class="case-meta">
@@ -647,6 +886,7 @@ input { font-family: var(--mono); }
       <button class="btn btn-secondary btn-lg" onclick="showPage('practice')">📚 Practice Problems</button>
       <button class="btn btn-secondary btn-lg" onclick="showPage('archive')">🗂️ View All Cases</button>
     </div>
+    </div><!-- /p1-home-sections -->
   </div>
   <div style="height:60px"></div>
 </div>
@@ -862,29 +1102,19 @@ input { font-family: var(--mono); }
 <!-- ════ PRACTICE PAGE ════ -->
 <div class="page" id="page-practice">
   <div class="container section-sm">
-    <p class="label">Practice Problems</p>
+    <p class="label" id="practice-label">Practice Problems</p>
     <h1 class="page-title" style="margin-bottom:8px">Practice</h1>
-    <p class="page-sub" style="margin-bottom:20px">AP-style questions across all AP Physics 1 topics, grouped by topic and level.</p>
-    <div class="badge badge-purple" style="margin-bottom:10px">Aligned to AP Physics 1 topics (Units 1-7)</div>
-    <p class="page-sub" style="margin-top:0;margin-bottom:18px;font-size:.84rem">Reference: <a href="https://apcentral.collegeboard.org/media/pdf/ap-physics-1-course-at-a-glance.pdf" target="_blank" rel="noopener" style="color:var(--accent)">AP Physics 1 Course at a Glance</a></p>
+    <p class="page-sub" style="margin-bottom:20px" id="practice-sub">AP-style questions across all AP Physics 1 topics, grouped by topic and level.</p>
+    <div class="badge badge-purple" style="margin-bottom:18px" id="practice-course-badge">Aligned to AP Physics 1 topics (Units 1-7)</div>
 
-    <div class="practice-cats" id="practice-cats">
-      <button class="cat-pill topic-pill active" onclick="filterPractice('all', this)">All</button>
-      <button class="cat-pill topic-pill" onclick="filterPractice('kinematics', this)">Kinematics</button>
-      <button class="cat-pill topic-pill" onclick="filterPractice('forces', this)">Forces</button>
-      <button class="cat-pill topic-pill" onclick="filterPractice('circular', this)">Circular Motion + Gravitation</button>
-      <button class="cat-pill topic-pill" onclick="filterPractice('energy', this)">Energy</button>
-      <button class="cat-pill topic-pill" onclick="filterPractice('momentum', this)">Momentum</button>
-      <button class="cat-pill topic-pill" onclick="filterPractice('shm', this)">Simple Harmonic Motion</button>
-      <button class="cat-pill topic-pill" onclick="filterPractice('rotation', this)">Torque + Rotation</button>
-    </div>
+    <div class="practice-cats" id="practice-cats"></div>
     <div class="practice-cats" id="difficulty-toggles" style="margin-top:-12px;margin-bottom:18px">
       <button class="cat-pill active diff-select" onclick="setDifficulty('all', this)">All Difficulties</button>
       <button class="cat-pill diff-select" onclick="setDifficulty('Easy', this)">Easy</button>
       <button class="cat-pill diff-select" onclick="setDifficulty('Medium', this)">Medium</button>
       <button class="cat-pill diff-select" onclick="setDifficulty('Hard', this)">Hard</button>
       <button class="cat-pill diff-select" onclick="setDifficulty('Very Hard', this)">Very Hard</button>
-      <button class="btn btn-secondary btn-sm" onclick="refreshInfiniteQuestions()">Generate New Questions</button>
+      <button class="btn btn-secondary btn-sm" id="refresh-questions-btn" onclick="refreshInfiniteQuestions()">Generate New Questions</button>
     </div>
 
     <p class="label" style="margin-top:4px">Quantitative Sets</p>
@@ -1009,19 +1239,8 @@ input { font-family: var(--mono); }
     <!-- Podium (top 3 today) -->
     <div id="lb-podium-wrap"></div>
 
-    <!-- Full today table -->
-    <div class="card" style="padding:0;overflow:hidden;margin-bottom:40px" id="lb-today-card">
-      <table class="history-table">
-        <thead>
-          <tr>
-            <th style="width:48px">#</th>
-            <th>Solver</th>
-            <th>Time</th>
-          </tr>
-        </thead>
-        <tbody id="lb-today-body"></tbody>
-      </table>
-    </div>
+    <!-- Full today board (card rows) -->
+    <div class="lb-rows" id="lb-today-rows" style="margin-bottom:40px"></div>
 
     <!-- Previous days -->
     <p class="lb-section-head">Previous Days</p>
@@ -1045,6 +1264,23 @@ input { font-family: var(--mono); }
 <div id="toast"></div>
 
 <script>
+/* ── THEME (light/dark, persisted) ── */
+const THEME_KEY = 'viq_theme';
+function applyTheme(theme) {
+  const root = document.documentElement;
+  if (theme === 'light') root.setAttribute('data-theme', 'light');
+  else root.removeAttribute('data-theme');
+  const btn = document.getElementById('theme-toggle');
+  if (btn) btn.textContent = theme === 'light' ? '☀️' : '🌙';
+}
+function toggleTheme() {
+  const current = localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark';
+  const next = current === 'light' ? 'dark' : 'light';
+  localStorage.setItem(THEME_KEY, next);
+  applyTheme(next);
+}
+applyTheme(localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark');
+
 /* ── FIREBASE ── */
 firebase.initializeApp({
   apiKey: "AIzaSyDPRzJ07MdAfzJH5TlcnEQZmBcDdaK5CTo",
@@ -1104,6 +1340,85 @@ const TOPIC_LABELS = {
   shm: 'Simple Harmonic Motion',
   rotation: 'Torque + Rotational Motion'
 };
+const PC_TOPIC_LABELS = {
+  pc_kinematics:  'Kinematics (Calculus)',
+  pc_dynamics:    'Dynamics — Linear + Circular',
+  pc_energy:      'Work & Energy',
+  pc_momentum:    'Center of Mass & Momentum',
+  pc_rotation:    'Rotation & Angular Momentum',
+  pc_shm:         'Oscillations (SHM)',
+  pc_gravitation: 'Gravitation'
+};
+// Merged label lookup so any topic key resolves regardless of active course
+const ALL_TOPIC_LABELS = { ...TOPIC_LABELS, ...PC_TOPIC_LABELS };
+
+// Course registry. p1 = generated infinite practice; pc = curated static bank.
+const COURSES = {
+  p1: { id: 'p1', name: 'AP Physics 1',          short: 'Physics 1', mode: 'generated', topics: TOPIC_LABELS,
+        heroTitle: 'Solve Physics', heroAccent: 'Mysteries',
+        heroSub: 'Daily real-world AP Physics 1 cases. Reason through each step, track your performance, and think like a scientist.',
+        practiceSub: 'AP-style questions across all AP Physics 1 topics, grouped by topic and level.' },
+  pc: { id: 'pc', name: 'AP Physics C: Mechanics', short: 'Physics C', mode: 'bank', topics: PC_TOPIC_LABELS,
+        heroTitle: 'Master Calculus', heroAccent: 'Mechanics',
+        heroSub: 'Calculus-based AP Physics C: Mechanics practice. Derivatives, integrals, and FRQ-level rigor across every unit.',
+        practiceSub: 'Original calculus-based questions across the AP Physics C: Mechanics units, grouped by topic and level.' }
+};
+let currentCourse = 'p1';
+const COURSE_KEY = 'viq_course';
+function activeCourse() { return COURSES[currentCourse]; }
+
+// ── AP PHYSICS C: MECHANICS — curated practice bank (original, calculus-based) ──
+const PRACTICE_PC = [
+  // Kinematics (calculus)
+  {id:'pk1',topic:'pc_kinematics',difficulty:'Easy',title:'Acceleration from v(t)',question:'A particle moves with velocity v(t) = 3t² − 2t (m/s). What is its acceleration at t = 2 s?',unit:'m/s²',answer:10,tolerance:0.1,hints:['a(t) = dv/dt.','Differentiate: a = 6t − 2, then set t = 2.'],solution:'a = dv/dt = 6t − 2 = 6(2) − 2 = <span class="sol-val">10 m/s²</span>'},
+  {id:'pk2',topic:'pc_kinematics',difficulty:'Medium',title:'Velocity from x(t)',question:'A particle\'s position is x(t) = 4t³ − t (m). Find its velocity at t = 1 s.',unit:'m/s',answer:11,tolerance:0.1,hints:['v(t) = dx/dt.','v = 12t² − 1, evaluate at t = 1.'],solution:'v = dx/dt = 12t² − 1 = 12(1) − 1 = <span class="sol-val">11 m/s</span>'},
+  {id:'pk3',topic:'pc_kinematics',difficulty:'Hard',title:'Velocity from a(t)',question:'A particle starts at rest and has acceleration a(t) = 6t (m/s²). What is its velocity at t = 3 s?',unit:'m/s',answer:27,tolerance:0.2,hints:['v = ∫a dt with v(0) = 0.','∫6t dt = 3t², evaluate at t = 3.'],solution:'v = ∫₀³ 6t dt = 3t² = 3(9) = <span class="sol-val">27 m/s</span>'},
+  {id:'pk4',topic:'pc_kinematics',difficulty:'Very Hard',title:'Velocity-Dependent Acceleration',question:'An object decelerates as a = −0.5v (s⁻¹ · v). If v₀ = 10 m/s, find its speed at t = 2 s.',unit:'m/s',answer:3.68,tolerance:0.1,hints:['dv/v = −0.5 dt gives exponential decay.','v = v₀e^(−0.5t) = 10e^(−1).'],solution:'v = v₀e^(−kt) = 10e^(−0.5·2) = 10e^(−1) ≈ <span class="sol-val">3.68 m/s</span>'},
+  {id:'pkc1',topic:'pc_kinematics',difficulty:'Easy',kind:'conceptual',title:'Derivative Meaning',question:'The time derivative of the position vector r(t) gives:',choices:['Acceleration','Velocity','Jerk','Displacement squared'],answerIndex:1,hints:['dr/dt has units of m/s.'],solution:'dr/dt is the <span class="sol-val">velocity</span> vector.'},
+  {id:'pkc2',topic:'pc_kinematics',difficulty:'Hard',kind:'conceptual',title:'a(x) to v(x)',question:'Acceleration is given as a function of position, a(x). Which relation lets you solve for v(x)?',choices:['a = dv/dt only','v dv = a dx','x = ½at²','a = v/t'],answerIndex:1,hints:['Use a = v dv/dx (chain rule).'],solution:'Since a = dv/dt = v dv/dx, separate to get <span class="sol-val">v dv = a dx</span>.'},
+
+  // Dynamics — linear + circular
+  {id:'pd1',topic:'pc_dynamics',difficulty:'Easy',title:'Friction + Applied Force',question:'A 5.0 kg block on a level surface (μₖ = 0.20) is pushed with 20 N horizontally. Find its acceleration. (g = 9.8 m/s²)',unit:'m/s²',answer:2.04,tolerance:0.1,hints:['a = (F − μₖmg)/m.','Friction = 0.20·5·9.8 = 9.8 N.'],solution:'a = (20 − 9.8)/5 = <span class="sol-val">2.04 m/s²</span>'},
+  {id:'pd2',topic:'pc_dynamics',difficulty:'Medium',title:'Terminal Velocity (linear drag)',question:'A 2.0 kg object falls under gravity with linear drag F = −bv, b = 4.0 N·s/m. Find its terminal speed. (g = 9.8 m/s²)',unit:'m/s',answer:4.9,tolerance:0.1,hints:['At terminal speed net force = 0.','mg = bv → v = mg/b.'],solution:'v_t = mg/b = (2·9.8)/4 = <span class="sol-val">4.9 m/s</span>'},
+  {id:'pd3',topic:'pc_dynamics',difficulty:'Hard',title:'Max Speed on a Flat Curve',question:'A car rounds a flat curve of radius 50 m with μₛ = 0.60. What is the maximum speed without slipping? (g = 9.8 m/s²)',unit:'m/s',answer:17.15,tolerance:0.3,hints:['Friction supplies centripetal force: μₛmg = mv²/r.','v = √(μₛgr).'],solution:'v = √(0.60·9.8·50) = √294 ≈ <span class="sol-val">17.15 m/s</span>'},
+  {id:'pdc1',topic:'pc_dynamics',difficulty:'Medium',kind:'conceptual',title:'Equation of Motion with Drag',question:'For an object falling with linear drag F = −bv, the correct equation of motion is:',choices:['m dv/dt = mg','m dv/dt = mg − bv','m dv/dt = −bv','m dv/dt = bv − mg'],answerIndex:1,hints:['Sum gravity (down) and drag (opposing motion).'],solution:'Newton\'s 2nd law gives <span class="sol-val">m dv/dt = mg − bv</span>.'},
+  {id:'pdc2',topic:'pc_dynamics',difficulty:'Easy',kind:'conceptual',title:'Direction of Net Force',question:'In uniform circular motion, the net force on the object points:',choices:['Tangent to the path','Radially outward','Radially inward','Zero'],answerIndex:2,hints:['It continuously changes the velocity direction.'],solution:'The net (centripetal) force points <span class="sol-val">radially inward</span>.'},
+
+  // Work & Energy
+  {id:'pe1',topic:'pc_energy',difficulty:'Easy',title:'Work by a Variable Force',question:'A force F(x) = 6x (N) acts on an object moving from x = 0 to x = 2 m. How much work is done?',unit:'J',answer:12,tolerance:0.2,hints:['W = ∫F dx.','∫₀² 6x dx = 3x².'],solution:'W = ∫₀² 6x dx = 3x² |₀² = <span class="sol-val">12 J</span>'},
+  {id:'pe2',topic:'pc_energy',difficulty:'Medium',title:'Spring Potential Energy',question:'A spring (k = 200 N/m) is compressed 0.10 m. What elastic potential energy is stored?',unit:'J',answer:1,tolerance:0.05,hints:['U = ½kx².','x² = 0.01.'],solution:'U = ½(200)(0.10)² = <span class="sol-val">1.0 J</span>'},
+  {id:'pe3',topic:'pc_energy',difficulty:'Hard',title:'Work by F(x) = 4x²',question:'A force F(x) = 4x² (N) acts from x = 0 to x = 3 m. Find the work done.',unit:'J',answer:36,tolerance:0.5,hints:['W = ∫₀³ 4x² dx.','∫4x² dx = (4/3)x³.'],solution:'W = (4/3)x³ |₀³ = (4/3)(27) = <span class="sol-val">36 J</span>'},
+  {id:'pec1',topic:'pc_energy',difficulty:'Easy',kind:'conceptual',title:'Work of a Variable Force',question:'The work done by a variable force along a path equals:',choices:['F·t','The area under the F-x graph','½mv','F/x'],answerIndex:1,hints:['W = ∫F·dx.'],solution:'Work equals <span class="sol-val">∫F·dx — the area under the F-x graph</span>.'},
+  {id:'pec2',topic:'pc_energy',difficulty:'Hard',kind:'conceptual',title:'Conservative Force Test',question:'A force is conservative if and only if:',choices:['It is always attractive','The work it does around any closed path is zero','It depends on speed','It acts perpendicular to motion'],answerIndex:1,hints:['Path-independence ⇔ zero closed-loop work.'],solution:'A force is conservative when <span class="sol-val">work around any closed path is zero</span>.'},
+
+  // Center of Mass & Momentum
+  {id:'pm1',topic:'pc_momentum',difficulty:'Easy',title:'Center of Mass',question:'A 2.0 kg mass sits at x = 0 and a 3.0 kg mass at x = 5.0 m. Where is the center of mass?',unit:'m',answer:3,tolerance:0.05,hints:['x_cm = Σmᵢxᵢ / Σmᵢ.','(2·0 + 3·5)/5.'],solution:'x_cm = (2·0 + 3·5)/(2+3) = 15/5 = <span class="sol-val">3.0 m</span>'},
+  {id:'pm2',topic:'pc_momentum',difficulty:'Medium',title:'Impulse from F(t)',question:'A time-varying force F(t) = 10t (N) acts on an object from t = 0 to t = 2 s. Find the impulse delivered.',unit:'N·s',answer:20,tolerance:0.3,hints:['J = ∫F dt.','∫₀² 10t dt = 5t².'],solution:'J = ∫₀² 10t dt = 5t² |₀² = <span class="sol-val">20 N·s</span>'},
+  {id:'pm3',topic:'pc_momentum',difficulty:'Hard',title:'Perfectly Inelastic Collision',question:'A 2.0 kg cart at 4.0 m/s strikes and sticks to a 3.0 kg cart at rest. Find their common speed after.',unit:'m/s',answer:1.6,tolerance:0.05,hints:['Momentum conserved: m₁v₁ = (m₁+m₂)v_f.','(2·4)/(5).'],solution:'v_f = (2·4)/(2+3) = 8/5 = <span class="sol-val">1.6 m/s</span>'},
+  {id:'pmc1',topic:'pc_momentum',difficulty:'Medium',kind:'conceptual',title:'Center of Mass Motion',question:'With no net external force on a system, its center of mass:',choices:['Accelerates','Moves at constant velocity','Stays at rest always','Spirals inward'],answerIndex:1,hints:['F_ext = M a_cm.'],solution:'With zero external force, the CM <span class="sol-val">moves at constant velocity</span>.'},
+  {id:'pmc2',topic:'pc_momentum',difficulty:'Easy',kind:'conceptual',title:'Impulse as an Integral',question:'Impulse delivered by a force over time is:',choices:['dp/dt','∫F dt','F/m','½mv²'],answerIndex:1,hints:['Impulse = area under F-t graph.'],solution:'Impulse J = <span class="sol-val">∫F dt</span>, the change in momentum.'},
+
+  // Rotation & Angular Momentum
+  {id:'pr1',topic:'pc_rotation',difficulty:'Easy',title:'Moment of Inertia (disk)',question:'A uniform solid disk has M = 4.0 kg and R = 0.50 m. Find its moment of inertia about its center. (I = ½MR²)',unit:'kg·m²',answer:0.5,tolerance:0.02,hints:['I = ½MR².','R² = 0.25.'],solution:'I = ½(4)(0.25) = <span class="sol-val">0.5 kg·m²</span>'},
+  {id:'pr2',topic:'pc_rotation',difficulty:'Medium',title:'Angular Acceleration',question:'A net torque of 6.0 N·m acts on a body with I = 3.0 kg·m². Find the angular acceleration.',unit:'rad/s²',answer:2,tolerance:0.1,hints:['τ = Iα.','α = τ/I.'],solution:'α = τ/I = 6/3 = <span class="sol-val">2.0 rad/s²</span>'},
+  {id:'pr3',topic:'pc_rotation',difficulty:'Hard',title:'Angular Momentum Conservation',question:'A spinning system with I₁ = 4.0 kg·m², ω₁ = 3.0 rad/s contracts to I₂ = 2.0 kg·m². Find the new angular speed.',unit:'rad/s',answer:6,tolerance:0.1,hints:['No external torque: I₁ω₁ = I₂ω₂.','ω₂ = I₁ω₁/I₂.'],solution:'ω₂ = (4·3)/2 = <span class="sol-val">6.0 rad/s</span>'},
+  {id:'pr4',topic:'pc_rotation',difficulty:'Very Hard',title:'Rolling Sphere on an Incline',question:'A solid sphere (I = ⅖MR²) rolls without slipping down a 30° incline. Find the acceleration of its center of mass. (g = 9.8 m/s²)',unit:'m/s²',answer:3.5,tolerance:0.1,hints:['a = g sinθ / (1 + I/MR²).','For a solid sphere the factor is 5/7.'],solution:'a = (5/7)g sinθ = (5/7)(9.8)(0.5) = <span class="sol-val">3.5 m/s²</span>'},
+  {id:'prc1',topic:'pc_rotation',difficulty:'Easy',kind:'conceptual',title:'Rolling Condition',question:'For an object rolling without slipping, the center-of-mass speed satisfies:',choices:['v = ω/R','v = ωR','v = ωR²','v = R/ω'],answerIndex:1,hints:['Contact point is instantaneously at rest.'],solution:'Rolling without slipping requires <span class="sol-val">v_cm = ωR</span>.'},
+  {id:'prc2',topic:'pc_rotation',difficulty:'Hard',kind:'conceptual',title:'When L is Conserved',question:'The angular momentum of a system is conserved when:',choices:['Kinetic energy is constant','Net external torque is zero','It rotates fast','Mass is symmetric'],answerIndex:1,hints:['dL/dt = τ_ext.'],solution:'Angular momentum is conserved when <span class="sol-val">net external torque is zero</span>.'},
+
+  // Oscillations
+  {id:'ps1',topic:'pc_shm',difficulty:'Easy',title:'Angular Frequency (spring)',question:'A 0.50 kg mass on a spring with k = 200 N/m oscillates in SHM. Find the angular frequency ω.',unit:'rad/s',answer:20,tolerance:0.2,hints:['ω = √(k/m).','200/0.5 = 400.'],solution:'ω = √(k/m) = √400 = <span class="sol-val">20 rad/s</span>'},
+  {id:'ps2',topic:'pc_shm',difficulty:'Medium',title:'Period of a Mass-Spring',question:'A 2.0 kg mass on a spring with k = 8.0 N/m undergoes SHM. Find the period.',unit:'s',answer:3.14,tolerance:0.05,hints:['T = 2π√(m/k).','√(2/8) = 0.5.'],solution:'T = 2π√(2/8) = 2π(0.5) = π ≈ <span class="sol-val">3.14 s</span>'},
+  {id:'ps3',topic:'pc_shm',difficulty:'Hard',title:'Simple Pendulum Period',question:'A simple pendulum has length 1.0 m. Find its period of small oscillations. (g = 9.8 m/s²)',unit:'s',answer:2.007,tolerance:0.05,hints:['T = 2π√(L/g).','√(1/9.8) ≈ 0.319.'],solution:'T = 2π√(1/9.8) ≈ <span class="sol-val">2.01 s</span>'},
+  {id:'psc1',topic:'pc_shm',difficulty:'Medium',kind:'conceptual',title:'Defining Feature of SHM',question:'Simple harmonic motion occurs when acceleration is:',choices:['Constant','Proportional to +x','Proportional to −x','Proportional to velocity'],answerIndex:2,hints:['a = −ω²x.'],solution:'In SHM, <span class="sol-val">a ∝ −x</span> (restoring, toward equilibrium).'},
+
+  // Gravitation
+  {id:'pg1',topic:'pc_gravitation',difficulty:'Easy',title:'Surface Gravity',question:'A planet has M = 6.0×10²⁴ kg and R = 6.4×10⁶ m. Find g at its surface. (G = 6.67×10⁻¹¹)',unit:'m/s²',answer:9.77,tolerance:0.15,hints:['g = GM/R².','R² = 4.096×10¹³.'],solution:'g = GM/R² = (6.67e−11·6e24)/(6.4e6)² ≈ <span class="sol-val">9.77 m/s²</span>'},
+  {id:'pg2',topic:'pc_gravitation',difficulty:'Medium',title:'Circular Orbital Speed',question:'For a satellite where GM = 4.0×10¹⁴, find the circular orbital speed at radius r = 7.0×10⁶ m.',unit:'m/s',answer:7559,tolerance:120,hints:['v = √(GM/r).','GM/r = 5.71×10⁷.'],solution:'v = √(GM/r) = √(4e14/7e6) ≈ <span class="sol-val">7560 m/s</span>'},
+  {id:'pg3',topic:'pc_gravitation',difficulty:'Hard',title:'Escape Speed',question:'Using GM = 4.0×10¹⁴ and R = 6.4×10⁶ m, find the escape speed from the surface.',unit:'m/s',answer:11180,tolerance:150,hints:['v_esc = √(2GM/R).','2GM/R ≈ 1.25×10⁸.'],solution:'v_esc = √(2GM/R) = √(1.25e8) ≈ <span class="sol-val">11,180 m/s</span>'},
+  {id:'pgc1',topic:'pc_gravitation',difficulty:'Medium',kind:'conceptual',title:'Gravitational Potential Energy',question:'Taking U = 0 at infinity, the gravitational potential energy of two masses is:',choices:['U = +GMm/r','U = −GMm/r','U = −GMm/r²','U = mgh only'],answerIndex:1,hints:['Gravity is attractive, so bound states have U < 0.'],solution:'U = <span class="sol-val">−GMm/r</span>, always negative for r &lt; ∞.'},
+];
+
 const DIFF_ORDER = ['Easy', 'Medium', 'Hard', 'Very Hard'];
 const DIFF_BADGE = { Easy: 'badge-green', Medium: 'badge-yellow', Hard: 'badge-purple', 'Very Hard': 'badge-danger' };
 const PERSIST_KEY = 'viq_profile';
@@ -1351,6 +1666,8 @@ function showAuthTab(tab) {
 function enterApp() {
   document.getElementById('auth-screen').style.display = 'none';
   document.getElementById('nav').style.display = 'flex';
+  const savedCourse = localStorage.getItem(COURSE_KEY);
+  setCourse(COURSES[savedCourse] ? savedCourse : 'p1', { silent: true });
   showPage('home');
   renderUserIdentity();
   refreshInfiniteQuestions();
@@ -1549,19 +1866,20 @@ function renderLeaderboardPage() {
   }
 
   // Render today's full table
-  const todayBody = document.getElementById('lb-today-body');
-  if (todayBody) {
+  const todayRows = document.getElementById('lb-today-rows');
+  if (todayRows) {
     if (todayRanked.length === 0) {
-      todayBody.innerHTML = '<tr><td colspan="3" style="text-align:center;padding:24px;color:var(--muted);font-style:italic">No entries yet today.</td></tr>';
+      todayRows.innerHTML = `<div class="empty-state"><div class="empty-state-icon">🏁</div><h4>No entries yet today</h4><p>Be the first to solve today's case and claim the top spot.</p></div>`;
     } else {
-      todayBody.innerHTML = todayRanked.map((e, i) => {
+      const rankClass = ['gold', 'silver', 'bronze'];
+      const medal = ['🥇', '🥈', '🥉'];
+      todayRows.innerHTML = todayRanked.map((e, i) => {
         const me = currentUser && (e.email === currentUser.email || e.username === currentUser.username);
-        const rowClass = me ? ' class="lb-you-row"' : '';
-        return `<tr${rowClass}>
-          <td><span class="lb-rank-num">${i + 1}</span></td>
-          <td>${e.username}${me ? ' <span style="color:var(--accent);font-size:.75rem">(you)</span>' : ''}</td>
-          <td class="td-mono">${formatTime(e.timeSec)}</td>
-        </tr>`;
+        return `<div class="lb-row${me ? ' me' : ''}">
+          <div class="lb-rank ${rankClass[i] || ''}">${i < 3 ? medal[i] : (i + 1)}</div>
+          <div class="lb-row-name">${e.username}${me ? '<span class="you-tag">YOU</span>' : ''}</div>
+          <div class="lb-row-time">⏱ ${formatTime(e.timeSec)}</div>
+        </div>`;
       }).join('');
     }
   }
@@ -1880,8 +2198,22 @@ function generateConceptQuestion(topic, difficulty) {
 }
 
 function buildInfinitePracticeSet() {
+  const course = activeCourse();
   const activeDiffs = practiceDifficulty === 'all' ? DIFF_ORDER : [practiceDifficulty];
-  const topics = Object.keys(TOPIC_LABELS).filter(t => practiceFilter === 'all' || t === practiceFilter);
+  const topics = Object.keys(course.topics).filter(t => practiceFilter === 'all' || t === practiceFilter);
+
+  // Curated static bank (AP Physics C)
+  if (course.mode === 'bank') {
+    const topicSet = new Set(topics);
+    const inScope = PRACTICE_PC.filter(q => topicSet.has(q.topic) &&
+      (practiceDifficulty === 'all' || q.difficulty === practiceDifficulty));
+    return {
+      quant: inScope.filter(q => q.kind !== 'conceptual'),
+      conceptual: inScope.filter(q => q.kind === 'conceptual')
+    };
+  }
+
+  // Generated infinite practice (AP Physics 1)
   const quant = [];
   const conceptual = [];
   topics.forEach(topic => {
@@ -1900,6 +2232,7 @@ function showPage(name) {
   document.getElementById('page-' + name).classList.add('active');
   const nl = document.getElementById('nl-' + name);
   if (nl) nl.classList.add('active');
+  if (name === 'home') renderDashboard();
   if (name === 'profile') updateProfilePage();
   if (name === 'practice') renderPracticeLists();
   if (name === 'archive') renderArchiveList();
@@ -2118,7 +2451,8 @@ function completeCase() {
     case: `${currentCase.id} – ${currentCase.title}`,
     time: timeStr,
     acc: accuracy,
-    date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+    date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+    dateISO: new Date().toLocaleDateString('en-CA')
   });
   saveProfile();
 
@@ -2128,6 +2462,7 @@ function completeCase() {
   document.getElementById('completion-card').style.display = 'block';
   document.getElementById('steps-sidebar').style.display = 'none';
   document.getElementById('completion-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  fireConfetti();
   const lb = getLeaderboard();
   lb.push({
     caseId: currentCase.id,
@@ -2154,7 +2489,7 @@ function toggleSolution() {
 }
 
 function topicLabel(topic) {
-  return TOPIC_LABELS[topic] || topic;
+  return ALL_TOPIC_LABELS[topic] || topic;
 }
 
 function renderArchiveList() {
@@ -2187,11 +2522,129 @@ function renderArchiveList() {
   }).join('');
 }
 
+function renderTopicPills() {
+  const container = document.getElementById('practice-cats');
+  if (!container) return;
+  const topics = activeCourse().topics;
+  const pills = [`<button class="cat-pill topic-pill${practiceFilter === 'all' ? ' active' : ''}" onclick="filterPractice('all', this)">All</button>`];
+  Object.keys(topics).forEach(t => {
+    pills.push(`<button class="cat-pill topic-pill${practiceFilter === t ? ' active' : ''}" onclick="filterPractice('${t}', this)">${topics[t]}</button>`);
+  });
+  container.innerHTML = pills.join('');
+}
+
 function filterPractice(filter, btn) {
   practiceFilter = filter;
   document.querySelectorAll('.topic-pill').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   refreshInfiniteQuestions();
+}
+
+function setCourse(course, opts) {
+  opts = opts || {};
+  if (!COURSES[course]) return;
+  currentCourse = course;
+  localStorage.setItem(COURSE_KEY, course);
+  practiceFilter = 'all';
+
+  const c = activeCourse();
+  const isPC = course === 'pc';
+
+  // Nav: reflect active course + hide Physics-1-only sections in Physics C
+  document.querySelectorAll('.course-tab').forEach(b => b.classList.toggle('active', b.dataset.course === course));
+  ['nl-case', 'nl-archive', 'nl-leaderboard'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = isPC ? 'none' : '';
+  });
+
+  // Hero (Home)
+  setText('hero-eyebrow-course', `VectIQ · ${c.name}`);
+  setText('hero-title-main', c.heroTitle);
+  setText('hero-title-accent', c.heroAccent);
+  setText('hero-sub-text', c.heroSub);
+  const pcHome = document.getElementById('pc-home-panel');
+  const p1Home = document.getElementById('p1-home-sections');
+  if (pcHome) pcHome.style.display = isPC ? 'block' : 'none';
+  if (p1Home) p1Home.style.display = isPC ? 'none' : 'block';
+  setText('hero-cta', isPC ? 'Start Practicing →' : "Start Today's Case →");
+  if (isPC) renderPCUnits();
+
+  // Practice header + controls
+  setText('practice-sub', c.practiceSub);
+  const badge = document.getElementById('practice-course-badge');
+  if (badge) badge.textContent = isPC ? 'AP Physics C: Mechanics — calculus-based' : 'Aligned to AP Physics 1 topics (Units 1-7)';
+  const refreshBtn = document.getElementById('refresh-questions-btn');
+  if (refreshBtn) refreshBtn.style.display = isPC ? 'none' : '';
+
+  renderTopicPills();
+  refreshInfiniteQuestions();
+
+  // If currently on a P1-only page while switching to PC, bounce to Practice
+  if (isPC && !opts.silent) {
+    const onP1Only = ['page-case', 'page-archive', 'page-leaderboard'].some(id => {
+      const el = document.getElementById(id);
+      return el && el.classList.contains('active');
+    });
+    if (onP1Only) showPage('practice');
+  }
+}
+
+function toggleCourse(course) {
+  if (course === currentCourse) return;
+  setCourse(course);
+  showToast(course === 'pc' ? 'Switched to AP Physics C: Mechanics' : 'Switched to AP Physics 1');
+}
+
+function heroCTA() {
+  showPage(currentCourse === 'pc' ? 'practice' : 'case');
+}
+
+function accuracyPct() {
+  if (!profile.accuracies || profile.accuracies.length === 0) return null;
+  return Math.round(profile.accuracies.reduce((a, b) => a + b, 0) / profile.accuracies.length / 3 * 100);
+}
+
+function renderDashboard() {
+  setText('dash-username', (currentUser && currentUser.username) ? currentUser.username : 'Physicist');
+  setText('dash-solved', String(profile.solved || 0));
+  setText('dash-streak', String(profile.streak || 0));
+
+  const acc = accuracyPct();
+  setText('dash-acc', acc === null ? '—' : acc + '%');
+
+  // Accuracy ring (circumference = 2πr, r=32 → ~201)
+  const fill = document.getElementById('dash-ring-fill');
+  const C = 201;
+  const pct = acc === null ? 0 : acc;
+  if (fill) fill.style.strokeDashoffset = String(C - (C * pct / 100));
+  setText('dash-ring-label', (acc === null ? 0 : acc) + '%');
+
+  // Streak calendar — last 14 days
+  const solvedDays = new Set((profile.history || []).map(h => h.dateISO).filter(Boolean));
+  const cells = [];
+  const todayISO = new Date().toLocaleDateString('en-CA');
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const iso = d.toLocaleDateString('en-CA');
+    const filled = solvedDays.has(iso);
+    const isToday = iso === todayISO;
+    cells.push(`<div class="streak-cell${filled ? ' filled' : ''}${isToday ? ' today' : ''}" title="${iso}${filled ? ' · solved' : ''}">${filled ? '✓' : ''}</div>`);
+  }
+  const cellsEl = document.getElementById('streak-cells');
+  if (cellsEl) cellsEl.innerHTML = cells.join('');
+  setText('streak-flame', `🔥 ${profile.streak || 0}-day streak`);
+}
+
+function renderPCUnits() {
+  const grid = document.getElementById('pc-units-grid');
+  if (!grid) return;
+  const topics = PC_TOPIC_LABELS;
+  grid.innerHTML = Object.keys(topics).map((t, i) => `
+    <div class="how-step">
+      <div class="how-num">${i + 1}</div>
+      <h4>${topics[t]}</h4>
+    </div>`).join('');
 }
 
 function setDifficulty(diff, btn) {
@@ -2221,7 +2674,7 @@ function renderGroupedPractice(items) {
   if (items.length === 0) {
     return `<div class="card" style="font-size:.85rem;color:var(--muted)">No questions in this filter yet.</div>`;
   }
-  const topics = Object.keys(TOPIC_LABELS).filter(t => items.some(i => i.topic === t));
+  const topics = Object.keys(activeCourse().topics).filter(t => items.some(i => i.topic === t));
   return topics.map(topic => {
     const topicItems = items.filter(i => i.topic === topic);
     const byDiff = DIFF_ORDER.map(diff => ({ diff, items: topicItems.filter(i => i.difficulty === diff) }))
@@ -2374,6 +2827,21 @@ function updateProfilePage() {
   }
   renderCosmeticsShop();
   renderLeaderboard();
+}
+
+function fireConfetti() {
+  const colors = ['#4F8EF7', '#8B5CF6', '#3FB950', '#D29922', '#F85149'];
+  for (let i = 0; i < 60; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti-piece';
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.background = colors[i % colors.length];
+    const dur = 1.6 + Math.random() * 1.4;
+    p.style.animation = `confettiFall ${dur}s cubic-bezier(.3,.6,.5,1) ${Math.random() * .3}s forwards`;
+    if (Math.random() > .5) p.style.borderRadius = '50%';
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), (dur + .4) * 1000);
+  }
 }
 
 let toastTimer;
