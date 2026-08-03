@@ -664,6 +664,33 @@ input { font-family: var(--mono); }
 .lb-row-time { font-family: var(--mono); font-weight: 600; font-size: .95rem; color: var(--accent); flex-shrink: 0; }
 .lb-row-meta { font-size: .78rem; color: var(--muted); flex-shrink: 0; }
 
+/* ── PROFILE STAT TILES + DATA ROWS ── */
+.stat-tile-icon.purple { background: rgba(139,92,246,.16); }
+.profile-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-bottom: 32px; }
+.profile-header-card {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 20px;
+  box-shadow: var(--shadow-sm); padding: 24px 26px; margin-bottom: 24px;
+}
+.data-rows { display: flex; flex-direction: column; gap: 10px; }
+.data-row {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 14px; padding: 14px 18px; box-shadow: var(--shadow-sm);
+  transition: transform .15s, box-shadow .2s, border-color .2s;
+}
+.data-row:hover { transform: translateX(2px); box-shadow: var(--shadow-md); border-color: var(--border2); }
+.dr-icon {
+  width: 36px; height: 36px; border-radius: 11px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 1rem;
+  background: rgba(79,142,247,.13);
+}
+.dr-main { flex: 1; min-width: 120px; }
+.dr-title { font-weight: 600; font-size: .92rem; }
+.dr-sub { font-size: .76rem; color: var(--muted); margin-top: 2px; }
+.dr-right { display: flex; align-items: center; gap: 12px; flex-shrink: 0; margin-left: auto; }
+.dr-time { font-family: var(--mono); font-weight: 600; font-size: .9rem; color: var(--accent); }
+.dr-user { font-size: .84rem; color: var(--muted); font-weight: 500; }
+
 /* ── MICRO-INTERACTIONS ── */
 @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.06); } 100% { transform: scale(1); } }
 @keyframes checkPop { 0% { transform: scale(0) rotate(-20deg); } 60% { transform: scale(1.25) rotate(6deg); } 100% { transform: scale(1) rotate(0); } }
@@ -1161,65 +1188,39 @@ input { font-family: var(--mono); }
 <!-- ════ PROFILE PAGE ════ -->
 <div class="page" id="page-profile">
   <div class="container section-sm">
-    <div class="profile-header">
-      <div class="profile-avatar" id="profile-avatar">P</div>
-      <div>
-        <div class="profile-name" id="profile-username">Your Progress</div>
-        <div class="profile-sub" id="profile-sub-text">Physicist in training</div>
-        <div class="profile-controls">
-          <button class="btn btn-danger btn-sm" onclick="signOut()">Sign Out</button>
+    <div class="profile-header-card">
+      <div class="profile-header" style="margin-bottom:0">
+        <div class="profile-avatar" id="profile-avatar">P</div>
+        <div>
+          <div class="profile-name" id="profile-username">Your Progress</div>
+          <div class="profile-sub" id="profile-sub-text">Physicist in training</div>
+          <div class="profile-controls">
+            <button class="btn btn-danger btn-sm" onclick="signOut()">Sign Out</button>
+          </div>
         </div>
       </div>
     </div>
 
-    <div class="stats-grid">
-      <div class="stat-card"><div class="stat-val" id="s-solved">0</div><div class="stat-label">Cases Solved</div></div>
-      <div class="stat-card"><div class="stat-val" id="s-streak">0</div><div class="stat-label">Current Streak</div></div>
-      <div class="stat-card"><div class="stat-val" id="s-best">—</div><div class="stat-label">Best Time</div></div>
-      <div class="stat-card"><div class="stat-val" id="s-avg">—</div><div class="stat-label">Avg Time</div></div>
-      <div class="stat-card"><div class="stat-val" id="s-acc">—</div><div class="stat-label">Accuracy</div></div>
-      <div class="stat-card"><div class="stat-val" id="s-points">0</div><div class="stat-label">Total Points</div></div>
+    <div class="profile-stats">
+      <div class="stat-tile"><div class="stat-tile-top"><span class="stat-tile-icon blue">🧩</span></div><div class="stat-tile-val" id="s-solved">0</div><div class="stat-tile-label">Cases Solved</div></div>
+      <div class="stat-tile"><div class="stat-tile-top"><span class="stat-tile-icon orange">🔥</span></div><div class="stat-tile-val" id="s-streak">0</div><div class="stat-tile-label">Day Streak</div></div>
+      <div class="stat-tile"><div class="stat-tile-top"><span class="stat-tile-icon green">⚡</span></div><div class="stat-tile-val" id="s-best">—</div><div class="stat-tile-label">Best Time</div></div>
+      <div class="stat-tile"><div class="stat-tile-top"><span class="stat-tile-icon blue">⏱️</span></div><div class="stat-tile-val" id="s-avg">—</div><div class="stat-tile-label">Avg Time</div></div>
+      <div class="stat-tile"><div class="stat-tile-top"><span class="stat-tile-icon green">🎯</span></div><div class="stat-tile-val" id="s-acc">—</div><div class="stat-tile-label">Accuracy</div></div>
+      <div class="stat-tile"><div class="stat-tile-top"><span class="stat-tile-icon purple">💎</span></div><div class="stat-tile-val" id="s-points">0</div><div class="stat-tile-label">Total Points</div></div>
     </div>
 
     <p class="label" style="margin-bottom:16px">Avatar Cosmetics Shop</p>
-    <div class="card" style="margin-bottom:24px">
+    <div class="card" style="margin-bottom:28px">
       <p class="page-sub" style="margin-top:0;margin-bottom:14px;font-size:.85rem">Earn points by solving cases quickly and accurately. Spend points to unlock character avatars.</p>
       <div class="cosmetics-grid" id="cosmetics-grid"></div>
     </div>
 
     <p class="label" style="margin-bottom:16px">Leaderboard: Daily Fastest Runs (All-Time)</p>
-    <div class="card" style="padding:0;overflow:hidden;margin-bottom:24px">
-      <table class="history-table">
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th>Case</th>
-            <th>User</th>
-            <th>Fastest Time</th>
-          </tr>
-        </thead>
-        <tbody id="leaderboard-body">
-          <tr><td colspan="4" style="text-align:center;padding:26px;color:var(--muted);font-style:italic">No leaderboard entries yet.</td></tr>
-        </tbody>
-      </table>
-    </div>
+    <div class="data-rows" id="leaderboard-rows" style="margin-bottom:28px"></div>
 
     <p class="label" style="margin-bottom:16px">Attempt History</p>
-    <div class="card" style="padding:0;overflow:hidden">
-      <table class="history-table" id="history-table">
-        <thead>
-          <tr>
-            <th>Case</th>
-            <th>Time</th>
-            <th>Accuracy</th>
-            <th>Date</th>
-          </tr>
-        </thead>
-        <tbody id="history-body">
-          <tr><td colspan="4" style="text-align:center;padding:32px;color:var(--muted);font-style:italic">No attempts yet — solve a case to see your history!</td></tr>
-        </tbody>
-      </table>
-    </div>
+    <div class="data-rows" id="history-rows"></div>
 
     <div style="height:40px"></div>
   </div>
@@ -1788,11 +1789,11 @@ function renderCosmeticsShop() {
 }
 
 function renderLeaderboard() {
-  const body = document.getElementById('leaderboard-body');
+  const body = document.getElementById('leaderboard-rows');
   if (!body) return;
   const entries = getLeaderboard();
   if (entries.length === 0) {
-    body.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:26px;color:var(--muted);font-style:italic">No leaderboard entries yet.</td></tr>';
+    body.innerHTML = `<div class="empty-state"><div class="empty-state-icon">🏆</div><h4>No leaderboard entries yet</h4><p>Solve a daily case to post a time and start climbing the board.</p></div>`;
     return;
   }
   const bestPerCasePerDay = {};
@@ -1802,19 +1803,23 @@ function renderLeaderboard() {
       bestPerCasePerDay[key] = e;
     }
   });
-  const rows = Object.values(bestPerCasePerDay)
+  body.innerHTML = Object.values(bestPerCasePerDay)
     .sort((a, b) => (a.date === b.date ? a.timeSec - b.timeSec : b.date.localeCompare(a.date)))
     .slice(0, 100)
     .map(e => {
       const caseObj = CASE_BANK.find(c => c.id === e.caseId);
-      return `<tr>
-        <td style="color:var(--muted)">${e.date}</td>
-        <td>${caseObj ? caseObj.title : e.caseId}</td>
-        <td>${e.username}</td>
-        <td class="td-mono">${formatTime(e.timeSec)}</td>
-      </tr>`;
+      return `<div class="data-row">
+        <div class="dr-icon">🏁</div>
+        <div class="dr-main">
+          <div class="dr-title">${caseObj ? caseObj.title : e.caseId}</div>
+          <div class="dr-sub">${e.date}</div>
+        </div>
+        <div class="dr-right">
+          <span class="dr-user">${e.username}</span>
+          <span class="dr-time">⏱ ${formatTime(e.timeSec)}</span>
+        </div>
+      </div>`;
     }).join('');
-  body.innerHTML = rows;
 }
 
 function renderLeaderboardPage() {
@@ -2813,17 +2818,22 @@ function updateProfilePage() {
     const avg = Math.round(profile.accuracies.reduce((a, b) => a + b, 0) / profile.accuracies.length / 3 * 100);
     setText('s-acc', avg + '%');
   }
-  const tbody = document.getElementById('history-body');
+  const histRows = document.getElementById('history-rows');
   if (profile.history.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:32px;color:var(--muted);font-style:italic">No attempts yet — solve a case to see your history!</td></tr>';
+    histRows.innerHTML = `<div class="empty-state"><div class="empty-state-icon">📖</div><h4>No attempts yet</h4><p>Solve a daily case and your attempts — time and accuracy — will show up here.</p></div>`;
   } else {
-    tbody.innerHTML = profile.history.map(h => `
-      <tr>
-        <td><span style="font-weight:500">${h.case}</span></td>
-        <td class="td-mono">${h.time}</td>
-        <td><span class="badge badge-blue" style="font-size:.72rem">${h.acc}</span></td>
-        <td style="color:var(--muted);font-size:.82rem">${h.date}</td>
-      </tr>`).join('');
+    histRows.innerHTML = profile.history.map(h => `
+      <div class="data-row">
+        <div class="dr-icon">🧩</div>
+        <div class="dr-main">
+          <div class="dr-title">${h.case}</div>
+          <div class="dr-sub">${h.date}</div>
+        </div>
+        <div class="dr-right">
+          <span class="badge badge-blue" style="font-size:.72rem">${h.acc}</span>
+          <span class="dr-time">⏱ ${h.time}</span>
+        </div>
+      </div>`).join('');
   }
   renderCosmeticsShop();
   renderLeaderboard();
